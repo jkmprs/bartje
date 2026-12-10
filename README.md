@@ -1,77 +1,103 @@
 # Ritten
 
-Rittenregistratie voor een auto van de zaak, volgens het model van de Belastingdienst. Een web-app voor het beginscherm van de iPhone. Gratis, zonder App Store en zonder server.
+**Gratis rittenregistratie voor de auto van de zaak, op je iPhone.** Zonder account, zonder abonnement en zonder server: je ritten blijven op je eigen telefoon.
 
-**Alles blijft op de iPhone.** De ritten staan in de opslag van de telefoon. De website is alleen nodig om de app één keer te installeren (en later voor updates). Daarna mag de website offline: de app draait dan volledig vanaf de iPhone, inclusief de fotoherkenning.
+**Open de app: [jkmprs.github.io/ritten](https://jkmprs.github.io/ritten/)**
 
-## Eenmalig installeren
+<p>
+  <img src="docs/ritten.png" width="240" alt="Overzicht van ritten met de huidige kilometerstand">
+  <img src="docs/fotoherkenning.png" width="240" alt="Kilometerstand herkend uit een foto van het dashboard">
+  <img src="docs/overzicht.png" width="240" alt="Jaaroverzicht met de grens van 500 km privé">
+</p>
 
-### 1. Tijdelijk online zetten via GitHub Pages
+## Wat het doet
 
-GitHub Pages is op een gratis account alleen beschikbaar voor openbare repositories. Zet de repository dus even openbaar; er staat alleen code in, geen ritten.
+- **Ritten vastleggen in twee tikken.** Bij vertrek "Rit starten", bij aankomst "Rit afronden". Kilometerstand en vertrekadres staan al ingevuld vanuit je vorige rit.
+- **Kilometerstand lezen van een foto.** Maak een foto van je dashboard; de app leest de stand en bepaalt waar je bent. Bij "Thuis" of een ander vast adres herkent hij dat meteen.
+- **Een hele dag in één keer.** Kies de dashboardfoto's van een dag uit je fotobibliotheek; de app zet ze op volgorde en maakt er de ritten van.
+- **Volgens het model van de Belastingdienst.** Per rit: datum, ritnummer, begin- en eindstand, begin- en eindadres, afwijkende route, zakelijk of privé, en bijzonderheden zoals privé-omrijkilometers.
+- **Controle terwijl je invult.** De app waarschuwt als kilometerstanden niet op elkaar aansluiten, en houdt bij hoeveel privékilometers je dit jaar hebt gereden ten opzichte van de grens van 500 km.
+- **Export naar Excel** in de opbouw van het model van de Belastingdienst, om te delen met je werkgever of bewaren voor je administratie.
+- **Werkt offline**, ook de fotoherkenning. Handig in een parkeergarage zonder bereik.
 
-1. Maak op GitHub een nieuwe **openbare** repository, bijvoorbeeld `ritten`.
-2. Upload de inhoud van deze map (alles, inclusief `lib/` en `icons/`).
-3. Ga naar Settings → Pages, kies Branch `main` en map `/ (root)`, en bewaar.
-4. Na een minuut staat de app op `https://<gebruikersnaam>.github.io/ritten/`.
+## Installeren
 
-### 2. De app installeren op de iPhone
+Ritten is een web-app: je installeert hem vanuit Safari op je beginscherm, niet via de App Store.
 
-Doe dit met wifi; de app haalt bij de eerste keer ongeveer 15 MB binnen.
+1. Open **[jkmprs.github.io/ritten](https://jkmprs.github.io/ritten/)** in **Safari** op je iPhone, het liefst met wifi (de eerste keer komt er ongeveer 15 MB binnen).
+2. Tik op het **deelsymbool** (vierkantje met pijl omhoog) en kies **Zet op beginscherm**.
+3. Open Ritten **vanaf je beginscherm**. Gebruik de app altijd zo, niet in Safari: alleen dan blijven je ritten bewaard.
+4. Ga naar **Instellingen** en wacht tot **Klaar voor offline gebruik** op **Ja** staat.
 
-1. Open de link in Safari, tik op het deelsymbool en kies "Zet op beginscherm".
-2. Open Ritten vanaf het beginscherm (niet in Safari).
-3. Ga naar Instellingen en wacht tot **Klaar voor offline gebruik** op **Ja** staat. Laat de app zo lang open.
-4. Vul naam en auto in, stel "Thuis" in en voeg vaste adressen toe.
-5. Maak meteen een back-up naar iCloud Drive (Instellingen → Back-up).
+## Eerste keer instellen
 
-### 3. Website offline halen
+In **Instellingen**:
 
-Pas als **Klaar voor offline gebruik** op **Ja** staat:
+1. **Bestuurder en auto:** naam, merk, type, kenteken en vanaf wanneer de auto je ter beschikking staat. Deze gegevens komen bovenaan de export.
+2. **Vaste adressen:** stel **Thuis** in en voeg adressen toe waar je vaak komt, zoals je kantoor. Sta je op zo'n adres, tik dan op **Ik ben hier nu**; dan herkent de app foto's die je daar maakt het best. Je kunt per adres instellen of ritten ernaartoe zakelijk of privé zijn.
+3. **Back-up:** maak meteen een eerste back-up (zie hieronder).
 
-- Maak de repository **privé** (Settings → General → Danger Zone → Change visibility). GitHub haalt de site dan offline.
-- **Verwijder de repository niet.** Je hebt hem nodig voor updates en herinstallatie, op precies hetzelfde adres.
+Je burgerservicenummer vraagt en bewaart de app niet. Dat vul je zelf in op de export als je werkgever of de Belastingdienst erom vraagt.
 
-De app merkt dat de site weg is en gebruikt zijn bewaarde versie. Getest: met een server die alleen "niet gevonden" teruggeeft, blijven de app, de ritten en de fotoherkenning werken.
+## Dagelijks gebruik
 
-## Een update installeren
+**Met de knoppen**
+- **Rit starten:** controleer de kilometerstand en het beginadres, kies zakelijk of privé, tik op **Start rit**.
+- **Rit afronden:** vul de eindstand en het eindadres in. Heb je dezelfde route al eens gereden, dan stelt de app de eindstand voor.
+- **Achteraf invoeren:** voor een rit die je vergeten bent. Tik op een rit in de lijst om hem te wijzigen of te verwijderen.
 
-1. Pas de bestanden aan in de repository.
-2. Zet de repository tijdelijk weer **openbaar** en controleer onder Settings → Pages dat de site aan staat. Het adres moet hetzelfde blijven.
-3. Open Ritten met wifi, sluit de app daarna één keer helemaal af en open hem opnieuw. Dan draait de nieuwe versie.
-4. Wacht tot **Klaar voor offline gebruik** weer op **Ja** staat en zet de repository terug op privé.
+**Met een foto van het dashboard** (cameraknop rechtsonder)
+- **Foto maken:** snel, voor als je bij de auto staat. De app leest de stand en gebruikt je locatie van dat moment. Heb je geen rit open, dan start hij er een; heb je wel een rit open, dan rondt hij die af. Deze foto wordt niet in je fotobibliotheek bewaard.
+- **Kies uit Foto's:** kies één of meer foto's die je met de gewone Camera-app hebt gemaakt. Bij meerdere foto's maakt de app de ritten ertussen. Tik in de fotokiezer op **Opties** en zet **Locatie** aan, anders weet de app niet waar de foto is gemaakt.
+- Staat een stand in het **oranje**, dan is hij niet zeker herkend. Controleer het getal, of trek op de foto een kader rond de kilometerteller om alleen dat stuk opnieuw te laten lezen.
 
-Gebruik nooit een ander adres (andere repository-naam of ander account). De iPhone ziet dat als een nieuwe app met lege opslag.
+**Tip:** maak je dashboardfoto's met de gewone Camera-app. Ze staan dan met tijd en locatie in je fotobibliotheek (en in iCloud Foto's als je dat gebruikt). Raak je ooit je app-gegevens kwijt, dan bouwt "Kies uit Foto's" je ritten er opnieuw uit op.
 
-## Nieuwe iPhone, of het icoon per ongeluk verwijderd
+## Exporteren
 
-De app is dan weg, de back-up in iCloud Drive niet.
+In **Overzicht** kies je een jaar en tik je op **Deel als Excel-bestand**. Je kunt het bestand mailen, bewaren in Bestanden of openen in Excel of Numbers. **Kopieer als tabel** zet de gegevens op het klembord om te plakken.
 
-1. Zet de repository tijdelijk openbaar (zie "Een update installeren", stap 2).
-2. Installeer de app opnieuw (stap 2 hierboven).
-3. Instellingen → Back-up → "Zet een back-up terug" en kies het laatste back-upbestand uit iCloud Drive.
-4. Repository weer privé.
+Bewaar elk jaar een export. De Belastingdienst kan tot zeven jaar terug gegevens opvragen.
 
-## Back-up
+## Back-up en nieuwe iPhone
 
-Er is geen server en geen automatische sync. De back-up is een bestand in iCloud Drive:
+Je ritten staan alleen op je iPhone. Er is geen account en geen automatische sync, dus de back-up maak je zelf:
 
-- Instellingen → Back-up → "Maak nu een back-up" → "Bewaar in Bestanden" → een map in iCloud Drive, bijvoorbeeld "Ritten".
-- De app geeft een herinnering als er nog geen back-up is, als de laatste een week oud is en er iets is gewijzigd, en aan het begin van elke maand. Na elke export biedt de app ook een back-up aan.
-- Tweede vangnet: maak dashboardfoto's met de gewone Camera-app. Die staan met tijd en locatie in iCloud Foto's, en "Kies uit Foto's" bouwt er de ritten opnieuw uit op.
+1. **Instellingen → Back-up → Maak nu een back-up.**
+2. Kies in het deelmenu **Bewaar in Bestanden** en dan een map in **iCloud Drive**, bijvoorbeeld "Ritten".
 
-## Dashboardfoto's
+De app herinnert je eraan: bij je eerste ritten, als je laatste back-up een week oud is en er iets is gewijzigd, en aan het begin van elke maand. Na een export biedt de app ook meteen een back-up aan.
 
-- **Cameraknop, Foto maken**: leest de kilometerstand en gebruikt de locatie van dat moment. Zonder open rit start de app een rit, met een open rit rondt hij die af. Deze foto wordt niet in Foto's bewaard.
-- **Cameraknop, Kies uit Foto's**: kies de dashboardfoto's van een dag. De app sorteert ze op tijd, leest de standen, haalt de locatie uit elke foto en maakt de ritten. Tik in de fotokiezer op "Opties" en zet Locatie aan.
-- Is een stand niet zeker herkend, dan staat hij in het oranje. Op de foto kun je een kader rond de teller trekken om alleen dat stuk opnieuw te lezen.
+**Nieuwe iPhone of app per ongeluk verwijderd?** Installeer Ritten opnieuw (zie Installeren), ga naar **Instellingen → Back-up → Zet een back-up terug** en kies je laatste back-upbestand uit iCloud Drive.
 
-De tekstherkenning (Tesseract) draait op de iPhone zelf, ook zonder bereik. Alleen voor het opzoeken van een adres bij een locatie gaat er een verzoek naar OpenStreetMap, met alleen de coördinaten. Zonder internet typ je het adres zelf in of kies je een vast adres.
+## Privacy
 
-## Bestanden
+- Je ritten, adressen en foto's blijven op je iPhone. Er is geen account, geen server en geen tracking of statistieken.
+- Foto's worden op je telefoon zelf gelezen; ze worden nergens heen gestuurd.
+- Alleen als de app een adres bij een locatie moet opzoeken, gaan de coördinaten naar [OpenStreetMap](https://nominatim.openstreetmap.org/). Zonder internet, of als je dat niet wilt, typ je het adres zelf in of kies je een vast adres.
 
-- `index.html`: de app
-- `ocr.js`: kilometerstand lezen en EXIF (tijd, GPS) uitlezen
-- `sw.js`: offline-cache; bewaart bij installatie alle bestanden, en valt terug op de bewaarde versie als de site weg is
-- `manifest.webmanifest`, `icons/`: naam en icoon op het beginscherm
-- `lib/`: Tesseract.js 7.0.0, tesseract.js-core 7.0.0 en Engelse taaldata (Apache 2.0, licenties in de map)
+## Goed om te weten
+
+- **Geen officieel keurmerk.** Ritten is geen gecertificeerd ritregistratiesysteem. Een handmatige registratie mag, mits alle verplichte gegevens erin staan, maar jij blijft verantwoordelijk voor een sluitende registratie. Vraag je werkgever of deze vorm akkoord is. Dit is geen fiscaal advies.
+- **Gemaakt voor de iPhone.** De app werkt in Safari op iOS. In andere browsers werkt veel ook, maar dat is niet getest.
+- **De fotoherkenning is niet perfect.** Echte dashboards met schittering, schuine hoeken of segmentdisplays zijn lastiger dan een nette foto. Controleer de gelezen stand altijd.
+- **Een foto via "Foto maken" heeft geen GPS.** Safari haalt de locatie uit een foto die je vanuit een website maakt. Daarom gebruikt de app dan je locatie van dat moment.
+
+## Zelf hosten
+
+De app bestaat uit statische bestanden zonder bouwstap. Wil je je eigen exemplaar:
+
+1. Fork deze repository.
+2. Zet **Settings → Pages → Deploy from a branch → `main` / `(root)`** aan.
+3. Je exemplaar staat na een minuut op `https://<jouw-gebruikersnaam>.github.io/ritten/`.
+
+Let op: ritten zijn gebonden aan het adres waar je de app installeert. Verhuis je naar een ander adres, zet dan je back-up terug.
+
+| Bestand | Wat het doet |
+|---|---|
+| `index.html` | De app |
+| `ocr.js` | Kilometerstand lezen en opnametijd en GPS uit de foto halen |
+| `sw.js` | Offline-cache: bewaart bij installatie alle bestanden, en valt terug op de bewaarde versie als de site niet bereikbaar is |
+| `manifest.webmanifest`, `icons/` | Naam en icoon op het beginscherm |
+| `lib/` | [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0, tesseract.js-core 7.0.0 en Engelse taaldata voor de tekstherkenning (Apache 2.0, licenties in de map) |
+| `docs/` | Afbeeldingen voor deze README (met verzonnen voorbeeldgegevens) |
