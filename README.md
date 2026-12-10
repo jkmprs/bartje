@@ -79,12 +79,12 @@ Bartje is gebouwd om **geen enkel gegeven** over jou of je ritten naar buiten te
 - **Alles staat op je iPhone.** Ritten, adressen, locaties en foto's worden alleen in de opslag van je telefoon bewaard. Er is geen account, geen server, geen tracking en geen statistiek.
 - **Plekken herkennen gebeurt lokaal.** De app zoekt nergens een adres op. Hij herkent een plek aan je vaste adressen en aan plekken waar je eerder een adres hebt ingetypt. Een nieuwe plek typ je één keer zelf.
 - **Foto's worden op je telefoon gelezen** en nergens heen gestuurd. De app bewaart de foto's niet.
-- **Geen gegevens over het netwerk.** De app draait volledig uit zijn eigen opslag op je iPhone. Alleen bij installeren en bij **Zoek naar update** (Instellingen) haalt hij bestanden van deze website. Er gaan nooit ritten, adressen, locaties of foto's mee.
+- **Geen gegevens over het netwerk.** De app draait volledig uit zijn eigen opslag op je iPhone. Alleen bij installeren en bij een nieuwe versie haalt hij bestanden van deze website. Er gaan nooit ritten, adressen, locaties of foto's mee.
 - **Beveiligd tegen per ongeluk lekken.** Een strikte beveiligingsregel (Content-Security-Policy) verbiedt de app om verbinding te maken met welke andere website dan ook.
 
 **Wat er technisch wél kan gebeuren, en wat dat betekent**
 - Bij installeren en bij "Zoek naar update" ziet GitHub, dat deze website host, je IP-adres en welk type browser je gebruikt, zoals bij elk bezoek aan een website. Niet je ritten, adressen of locatie.
-- Daarnaast vraagt je iPhone bij het openen van de app zelf even aan de website of er een nieuwe versie is. Dat is standaardgedrag van iOS voor web-apps en de app kan het niet uitzetten. Het is één klein verzoek zonder gegevens van jou, maar GitHub kan daaraan zien vanaf welk IP-adres en wanneer de app wordt geopend. Gebruik je **iCloud Privé-doorgifte** (Instellingen → je naam → iCloud), dan ziet GitHub je echte IP-adres niet. Zonder internet gebeurt er niets, en de app werkt gewoon.
+- Daarnaast vraagt je iPhone bij het openen van de app zelf even aan de website of er een nieuwe versie is, en haalt die dan op. Dat is standaardgedrag van iOS voor web-apps en de app kan het niet uitzetten. Het is één klein verzoek zonder gegevens van jou, maar GitHub kan daaraan zien vanaf welk IP-adres en wanneer de app wordt geopend. Gebruik je **iCloud Privé-doorgifte** (Instellingen → je naam → iCloud), dan ziet GitHub je echte IP-adres niet. Zonder internet gebeurt er niets, en de app werkt gewoon.
 - **Back-ups en exports** gaan alleen waar jij ze naartoe stuurt. Een back-up in iCloud Drive is standaard versleuteld, maar Apple heeft daarbij de sleutel. Zet **Geavanceerde gegevensbescherming** aan (Instellingen → je naam → iCloud) als je wilt dat alleen jij hem kunt lezen.
 
 ## Goed om te weten
@@ -103,6 +103,15 @@ De app bestaat uit statische bestanden zonder bouwstap. Wil je je eigen exemplaa
 3. Je exemplaar staat na een minuut op `https://<jouw-gebruikersnaam>.github.io/ritten/`.
 
 Let op: ritten zijn gebonden aan het adres waar je de app installeert. Verhuis je naar een ander adres, zet dan je back-up terug.
+
+### Een nieuwe versie uitbrengen
+
+1. Pas de bestanden aan.
+2. Verhoog in `sw.js` het versienummer in `const CACHE = 'bartje-v5';` (bijvoorbeeld naar `bartje-v6`). **Dit is verplicht:** de app draait uit zijn eigen opslag en haalt alleen een nieuwe versie op als `sw.js` is veranderd.
+3. Voeg nieuwe bestanden ook toe aan de lijst `FILES` in `sw.js` en `OFFLINE_FILES` in `app.js`.
+4. Zet het op GitHub. Gebruikers krijgen de nieuwe versie de eerstvolgende keer dat ze de app met internet openen, of direct via **Instellingen → Zoek naar update**. Ritten en instellingen blijven staan.
+
+Verander nooit de naam van de opslag (`rittenregistratie` in `app.js`) of de manier waarop ritten zijn opgeslagen zonder een overgang voor bestaande gegevens: dan zien gebruikers hun ritten niet meer.
 
 | Bestand | Wat het doet |
 |---|---|

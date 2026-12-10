@@ -1,11 +1,12 @@
 // Offline-cache voor Bartje.
 // Privacy: bij normaal gebruik maakt de app GEEN verbinding met de website. Alles komt uit deze cache.
-// Alleen bij installatie en bij "Zoek naar update" (Instellingen) worden bestanden opgehaald.
+// Alleen bij installatie en bij een nieuwe versie worden bestanden opgehaald. Een nieuwe versie ontstaat door
+// CACHE hieronder te verhogen; de browser ziet dan bij het openen dat sw.js veranderd is en installeert hem.
 // Let op: de browser zelf vraagt bij het openen van de app of sw.js is veranderd (gemeten: één verzoek per keer
 // openen, antwoord meestal "niet gewijzigd"). Daarin zitten geen gegevens van de gebruiker; dit gedrag hoort bij
 // de browser en kan de app niet uitzetten.
 // Ritten, adressen en foto's staan hier niet in; die staan alleen in de opslag van de iPhone (IndexedDB).
-const CACHE = 'bartje-v5';
+const CACHE = 'bartje-v6';
 const FILES = [
   './', 'index.html', 'app.js', 'ocr.js', 'manifest.webmanifest',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
