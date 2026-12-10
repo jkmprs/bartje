@@ -190,13 +190,14 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
     <details class="cell stack steps"><summary>Instellen in Opdrachten, eenmalig</summary>
       <ol>
         <li>Open de app Opdrachten, tik op Automatisering en dan op het plusteken.</li>
-        <li>Kies Bluetooth. Tik bij Apparaat op Kies en vink alleen je eigen auto aan. Laat "Is verbonden" aan, kies "Voer direct uit" en tik op Volgende en dan op "Nieuwe lege automatisering".</li>
+        <li>Kies Bluetooth. Tik bij Apparaat op Kies en vink alleen je eigen auto aan, kies "Verbonden" en tik op Volgende en dan op "Nieuwe lege automatisering". Zet daarna "Bevestig vóór uitvoeren" uit.</li>
         <li>Voeg de actie "Haal huidige locatie op" toe.</li>
         <li>Voeg de actie "Tekst" toe. Typ <code>start;</code> en zet daarachter de variabele Huidige datum. Tik op die variabele en kies als notatie ISO 8601, met tijd. Typ dan <code>;</code>, zet daarachter Huidige locatie en kies Breedtegraad. Typ weer <code>;</code> en zet daarachter Huidige locatie met Lengtegraad.</li>
-        <li>Voeg de actie "Voeg toe aan tekstbestand" toe, met als bestand <code>Bartje/ritlog.txt</code> in iCloud Drive, en zet "Maak nieuwe regel" aan.</li>
-        <li>Maak een tweede automatisering die precies hetzelfde doet, maar met "Is losgekoppeld" en <code>stop;</code> in plaats van <code>start;</code>.</li>
+        <li>Voeg de actie "Voeg toe aan tekstbestand" toe. Die staat er als "Achtervoegen tekst aan [map]": kies een map in iCloud Drive, vul bij Bestandspad <code>bartje/ritlog.txt</code> in en zet "Maak nieuwe regel" aan.</li>
+        <li>Maak een tweede automatisering die precies hetzelfde doet, maar met "Geen verbinding" en <code>stop;</code> in plaats van <code>start;</code>.</li>
+        <li>Test beide zonder auto: open de automatisering, tik rechtsonder op ▶ en kies bij locatie en bestanden "Sta altijd toe". In het bestand staan dan twee regels.</li>
       </ol>
-      <span class="lbl">Een regel ziet er zo uit: <code>start;2026-12-10T08:12:03+01:00;52,37;4,89</code>. Werkt je auto alleen met een kabel en niet met Bluetooth? Kies dan bij stap 2 CarPlay. Die herkent geen bepaalde auto, dus verwijder ritten in een andere auto met "Niet mijn rit".</span>
+      <span class="lbl">Een regel ziet er zo uit: <code>start;2026-12-10T08:12:03+01:00;52,37;4,89</code>. Verplaats of hernoem het bestand niet: de automatiseringen schrijven naar dat vaste pad. Back-ups mogen in dezelfde map. Werkt je auto alleen met een kabel en niet met Bluetooth? Kies dan bij stap 2 CarPlay. Die herkent geen bepaalde auto, dus verwijder ritten in een andere auto met "Niet mijn rit".</span>
     </details>
     <div class="cell"><span class="grow">Laatst ingelezen</span><span class="val" id="logVal">Nog niet</span></div>
     <button class="cell tint" type="button" data-act="log">Ritlog inlezen</button>
@@ -210,7 +211,7 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
     <button class="cell tint" type="button" data-act="update">Zoek naar update</button>
   </div>
   <p class="ftr">Gebruik je iCloud-back-ups, zet dan in de Instellingen van je iPhone "Geavanceerde gegevensbescherming" aan. Dan kan alleen jij je back-up in iCloud Drive lezen.</p>
-  <p class="ftr" id="ver">Bartje 2.5</p>
+  <p class="ftr" id="ver">Bartje 2.5.1</p>
 </main>
 
 <style>

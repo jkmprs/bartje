@@ -62,9 +62,10 @@ Je burgerservicenummer vraagt en bewaart de app niet. Dat vul je zelf in op de e
 
 Bartje kan zelf niet zien wanneer je in de auto stapt; een web-app mag niet op de achtergrond draaien. De app Opdrachten op je iPhone kan dat wel. Die schrijft bij instappen en uitstappen een regel in een tekstbestand in iCloud Drive, en Bartje leest dat bestand als jij het kiest. De stappen staan in de app bij **Instellingen → Automatisch vastleggen met je auto**. Kort:
 
-1. Maak in Opdrachten een automatisering met de trigger **Bluetooth**, kies als apparaat **alleen je eigen auto**, met **Is verbonden** en **Voer direct uit**. Zo telt een andere auto met CarPlay niet mee.
-2. Acties: **Haal huidige locatie op**, dan **Tekst** met `start;` + huidige datum (notatie ISO 8601, met tijd) + `;` + breedtegraad + `;` + lengtegraad, dan **Voeg toe aan tekstbestand** met `Bartje/ritlog.txt` in iCloud Drive en **Maak nieuwe regel** aan.
-3. Een tweede automatisering, hetzelfde maar met **Is losgekoppeld** en `stop;`.
+1. Maak in Opdrachten een automatisering met de trigger **Bluetooth**, kies als apparaat **alleen je eigen auto** en **Verbonden**, en zet **Bevestig vóór uitvoeren** uit. Zo telt een andere auto met CarPlay niet mee.
+2. Acties: **Haal huidige locatie op**, dan **Tekst** met `start;` + huidige datum (notatie ISO 8601, met tijd) + `;` + breedtegraad + `;` + lengtegraad, dan **Voeg toe aan tekstbestand**. Die actie staat er als "Achtervoegen tekst aan [map]": kies een map in iCloud Drive, vul bij **Bestandspad** `bartje/ritlog.txt` in en zet **Maak nieuwe regel** aan.
+3. Een tweede automatisering, hetzelfde maar met **Geen verbinding** en `stop;`.
+4. Test beide zonder auto: tik in de automatisering rechtsonder op ▶ en kies bij locatie en bestanden **Sta altijd toe**. Anders blijft de automatisering in de auto op die vraag hangen.
 
 Een regel ziet er dan zo uit: `start;2026-12-10T08:12:03+01:00;52,37;4,89`.
 
@@ -73,7 +74,7 @@ Daarna, wanneer je wilt: **cameraknop → Ritlog inlezen** (of **Instellingen �
 - De beginstand komt van je vorige rit. Voor de eindstand doet de app een voorstel: van dezelfde route als je die eerder reed, anders een schatting op basis van de afstand. **Controleer die altijd met je kilometerteller**, of kies **Eindstand uit foto**.
 - Werk van oud naar nieuw. Een rit die niet van jou is, verwijder je met **Niet mijn rit**.
 - Korter dan 5 minuten stilstaan, zoals tanken, blijft één rit. De auto even aanzetten zonder te rijden, telt niet.
-- Elke rit wordt maar één keer ingelezen. Je kunt het bestand dus gewoon laten groeien, of het af en toe weggooien; Opdrachten maakt het dan opnieuw aan.
+- Elke rit wordt maar één keer ingelezen. Je kunt het bestand dus gewoon laten groeien, of het af en toe weggooien; Opdrachten maakt het dan opnieuw aan. Verplaats of hernoem het niet, want de automatiseringen schrijven naar dat vaste pad. Back-ups mogen in dezelfde map.
 
 Verbindt je iPhone alleen met een kabel met CarPlay, zonder Bluetooth, gebruik dan de trigger **CarPlay**. Die kan geen bepaalde auto kiezen, dus ritten in een andere auto verwijder je met **Niet mijn rit**.
 
