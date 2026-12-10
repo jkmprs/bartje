@@ -4,7 +4,7 @@
 
 **Gratis rittenregistratie voor de auto van de zaak, op je iPhone.** Zonder account, zonder abonnement en zonder server. Je ritten, adressen en locaties verlaten je telefoon nooit.
 
-**Open de app: [jkmprs.github.io/ritten](https://jkmprs.github.io/ritten/)**
+**Open de app: [jkmprs.github.io/bartje](https://jkmprs.github.io/bartje/)**
 
 <p>
   <img src="docs/ritten.png" width="240" alt="Overzicht van ritten met de huidige kilometerstand">
@@ -26,7 +26,7 @@
 
 Bartje is een web-app: je installeert hem vanuit Safari op je beginscherm, niet via de App Store.
 
-1. Open **[jkmprs.github.io/ritten](https://jkmprs.github.io/ritten/)** in **Safari** op je iPhone, het liefst met wifi (de eerste keer komt er ongeveer 15 MB binnen).
+1. Open **[jkmprs.github.io/bartje](https://jkmprs.github.io/bartje/)** in **Safari** op je iPhone, het liefst met wifi (de eerste keer komt er ongeveer 15 MB binnen).
 2. Tik op het **deelsymbool** (vierkantje met pijl omhoog) en kies **Zet op beginscherm**.
 3. Open Bartje **vanaf je beginscherm**. Gebruik de app altijd zo, niet in Safari: alleen dan blijven je ritten bewaard.
 4. Ga naar **Instellingen** en wacht tot **Klaar voor offline gebruik** op **Ja** staat.
@@ -100,7 +100,7 @@ De app bestaat uit statische bestanden zonder bouwstap. Wil je je eigen exemplaa
 
 1. Fork deze repository.
 2. Zet **Settings → Pages → Deploy from a branch → `main` / `(root)`** aan.
-3. Je exemplaar staat na een minuut op `https://<jouw-gebruikersnaam>.github.io/ritten/`.
+3. Je exemplaar staat na een minuut op `https://<jouw-gebruikersnaam>.github.io/bartje/`.
 
 Let op: ritten zijn gebonden aan het adres waar je de app installeert. Verhuis je naar een ander adres, zet dan je back-up terug.
 
