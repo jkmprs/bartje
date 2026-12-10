@@ -1,0 +1,22 @@
+# Tests
+
+Browsertests met [Playwright](https://playwright.dev/python/). Ze starten zelf een lokale webserver op poort 8765 en gebruiken alleen verzonnen gegevens. Wat de server ontvangt, komt in `tests/out/server.log`.
+
+```
+pip install playwright pillow
+python -m playwright install chromium
+python tests/test_privacy.py
+```
+
+Een eigen Chrome gebruiken kan met `CHROME=/pad/naar/chrome`. Een andere poort met `PORT=...`.
+
+| Script | Wat het controleert |
+|---|---|
+| `test_privacy.py` | Offline installatie, plekken herkennen zonder netwerk, export tegen formules (`=HYPERLINK`), kwaadaardige back-up, welke verzoeken de app doet en naar welke hosts, CSP-meldingen |
+| `test_ritlog.py` | Ritlog inlezen: vaste adressen binnen de straal, korte stops samenvoegen, nieuwe plekken leren, niet dubbel inlezen, back-up met concepten, vaste routes |
+| `test_naar_rato.py` | Privégrens naar rato: 1 okt geeft 125 km, 15 mrt 397 km, tot 31 mei 208 km, plus de regel in de export |
+| `test_update.py` | Een nieuwe versie (`CACHE` hoger in `sw.js`) komt bij openen binnen, de open rit blijft staan |
+| `screenshots.py` | Maakt de afbeeldingen in `docs/` opnieuw |
+| `make_photos.py` | Maakt de nagemaakte dashboardfoto's in `photos/` (met verzonnen tijd en GPS) |
+
+Een geslaagde run van `test_privacy.py` eindigt met `K. alle hosts ...: ['localhost:8765']` en `L. CSP-weigeringen: geen`. De tekstherkenning duurt de eerste keer even.
