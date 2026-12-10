@@ -7,9 +7,10 @@
 **Open de app: [jkmprs.github.io/bartje](https://jkmprs.github.io/bartje/)**
 
 <p>
-  <img src="docs/ritten.png" width="240" alt="Overzicht van ritten met de huidige kilometerstand">
-  <img src="docs/fotoherkenning.png" width="240" alt="Kilometerstand herkend uit een foto van het dashboard">
-  <img src="docs/overzicht.png" width="240" alt="Jaaroverzicht met de grens van 500 km privé">
+  <img src="docs/ritten.png" width="200" alt="Ritten met de huidige kilometerstand, vaste routes en ritten om te controleren">
+  <img src="docs/rit-controleren.png" width="200" alt="Een rit uit de ritlog controleren, met voorstel voor de eindstand">
+  <img src="docs/fotoherkenning.png" width="200" alt="Kilometerstand herkend uit een foto van het dashboard">
+  <img src="docs/overzicht.png" width="200" alt="Jaaroverzicht met de grens van 500 km privé">
 </p>
 
 ## Wat het doet
@@ -144,5 +145,9 @@ Verander nooit de naam van de opslag (`rittenregistratie` in `app.js`) of de man
 | `ocr.js` | Kilometerstand lezen en opnametijd en GPS uit de foto halen |
 | `sw.js` | Offline-cache: bewaart bij installatie alle bestanden; daarna draait de app volledig daaruit, zonder verbinding |
 | `manifest.webmanifest`, `icons/` | Naam en icoon op het beginscherm (`icons/logo.svg` is het bronbestand van het logo) |
-| `lib/` | [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0, tesseract.js-core 7.0.0 en Engelse taaldata voor de tekstherkenning (Apache 2.0, licenties in de map) |
+| `lib/` | [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0, tesseract.js-core 7.0.0 en Engelse taaldata voor de tekstherkenning (Apache 2.0, zie `lib/NOTICE.md`) |
 | `docs/` | Afbeeldingen voor deze README (met verzonnen voorbeeldgegevens) |
+
+## Licentie
+
+Bartje valt onder de [MIT-licentie](LICENSE): je mag de code vrij gebruiken, aanpassen en delen, ook in je eigen versie, zolang de licentietekst erbij blijft. Er is geen garantie. De meegeleverde tekstherkenning in `lib/` valt onder de Apache License 2.0; zie [`lib/NOTICE.md`](lib/NOTICE.md).
