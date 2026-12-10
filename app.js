@@ -105,7 +105,21 @@ function backupState(){
 
 /* ---------- weergave: Ritten ---------- */
 function quickHTML(){const q=quickRoutes();return q.length?`<div class="quick"><span>Vaste routes</span>${q.map((x,i)=>`<button type="button" class="chip" data-quick="${i}">${esc(placeName(x.naar))} · ${fmt(x.km)} km</button>`).join('')}</div>`:''}
-function meterHTML(pri){const pct=Math.min(100,pri/5);return`<div class="mini"><span>Privé dit jaar</span><span>${fmt(pri)} van 500 km</span></div><div class="track"><i class="${pri>500?'over':pri>=400?'warn':''}" style="width:${pct}%"></i></div>`}
+/* ---------- privégrens: 500 km per kalenderjaar, of naar rato ---------- */
+// Heb je de auto maar een deel van het jaar, dan geldt (Belastingdienst) maanden/12 x 500 km.
+// Een gedeeltelijke maand telt naar het aantal dagen in die maand. Afgerond naar beneden, dan zit je nooit te ruim.
+// Als optie: wie halverwege het jaar alleen van auto wisselt, telt juist wel met 500 km over het hele jaar.
+function rato(y){
+  const c=S.car;if(!c.naarRato)return null;
+  const a=isDate(c.sinds)&&+c.sinds.slice(0,4)===y?dayOf(c.sinds):new Date(y,0,1),b=isDate(c.tot)&&+c.tot.slice(0,4)===y?dayOf(c.tot):new Date(y,11,31);
+  if(isDate(c.sinds)&&+c.sinds.slice(0,4)>y||isDate(c.tot)&&+c.tot.slice(0,4)<y||b<a)return{maanden:0,km:0};
+  let m=0;for(let i=0;i<12;i++){const dim=new Date(y,i+1,0).getDate();const s0=new Date(y,i,1),e0=new Date(y,i,dim);
+    const s1=a>s0?a:s0,e1=b<e0?b:e0;if(e1>=s1)m+=(Math.round((e1-s1)/864e5)+1)/dim}
+  return{maanden:m,km:Math.floor(500*m/12+1e-9)}}
+const limitFor=y=>{const r=rato(y);return r?r.km:500};
+const pctOf=(pri,lim)=>lim>0?Math.min(100,pri/lim*100):pri>0?100:0;
+const lvl=(pri,lim)=>pri>lim?'over':pri>=lim*.8?'warn':'';
+function meterHTML(pri){const lim=limitFor(new Date().getFullYear());return`<div class="mini"><span>Privé dit jaar</span><span>${fmt(pri)} van ${fmt(lim)} km</span></div><div class="track"><i class="${lvl(pri,lim)}" style="width:${pctOf(pri,lim)}%"></i></div>`}
 function renderRitten(){
   const c=S.car;const car=[c.merk,c.type].filter(Boolean).join(' ');
   $('#carLine').textContent=car||c.kenteken?[car,c.kenteken].filter(Boolean).join(' · '):'Stel je auto in bij Instellingen.';
@@ -144,10 +158,11 @@ function renderOverzicht(){
   const months=[];for(let m=0;m<12;m++){const rs=list.filter(r=>+r.datum.slice(5,7)===m+1);if(rs.length)months.push({m,...stats(rs)})}
   const max=Math.max(1,...months.map(x=>x.tot));
   const missing=['naam','merk','type','kenteken','sinds'].filter(k=>!S.car[k]);
+  const rt=rato(year),lim=limitFor(year);const mnd=m=>(Math.round(m*10)/10).toLocaleString('nl-NL');
   $('#ov').innerHTML=`
-  <div class="hero" style="margin-top:14px"><div class="lbl">Privékilometers ${year}</div><div class="odo num">${fmt(s.pri)}<small>van 500 km</small></div>
-  <div class="track" style="height:10px;border-radius:5px;margin-top:10px"><i class="${s.pri>500?'over':s.pri>=400?'warn':''}" style="width:${Math.min(100,s.pri/5)}%"></i></div>
-  <div class="from" style="margin:10px 0 0">${s.pri>500?'De grens van 500 km is overschreden. Dan is bijtelling van toepassing: overleg met je werkgever.':`Nog ${fmt(500-s.pri)} km over. Onder de 500 km privé per jaar geldt geen bijtelling.`}</div></div>
+  <div class="hero" style="margin-top:14px"><div class="lbl">Privékilometers ${year}</div><div class="odo num">${fmt(s.pri)}<small>van ${fmt(lim)} km</small></div>
+  <div class="track" style="height:10px;border-radius:5px;margin-top:10px"><i class="${lvl(s.pri,lim)}" style="width:${pctOf(s.pri,lim)}%"></i></div>
+  <div class="from" style="margin:10px 0 0">${s.pri>lim?`De grens van ${fmt(lim)} km is overschreden. Dan is bijtelling van toepassing: overleg met je werkgever.`:`Nog ${fmt(lim-s.pri)} km over. ${rt?`Naar rato: de auto staat ${mnd(rt.maanden)} van de 12 maanden van ${year} ter beschikking, dus ${mnd(rt.maanden)}/12 × 500 km.`:'Onder de 500 km privé per jaar geldt geen bijtelling.'}`}</div></div>
   <div class="big3"><div><b class="num">${fmt(s.zak)}</b><span>km zakelijk</span></div><div><b class="num">${fmt(s.tot)}</b><span>km totaal</span></div><div><b class="num">${fmt(list.length)}</b><span>ritten</span></div></div>
   <div class="hdr">Controle</div><div class="group">
    <div class="cell">${gaps||open?BAD('red'):OK}<span class="grow">${gaps?`${gaps} ${gaps===1?'rit sluit':'ritten sluiten'} niet aan op de vorige kilometerstand`:open?'Er staat nog een rit open':'Kilometerstanden sluiten op elkaar aan'}</span></div>
@@ -175,7 +190,7 @@ function renderInst(){
   const rl=$('#logVal');if(rl)rl.textContent=S.meta.ritlogGelezen?new Date(S.meta.ritlogGelezen).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
   const lu=S.meta.lastUpdateCheck;const uv=$('#updVal');if(uv)uv.textContent=lu?new Date(lu).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
 }
-function fillCar(){for(const el of $('#carForm').querySelectorAll('input'))el.value=S.car[el.name]||''}
+function fillCar(){for(const el of $('#carForm').querySelectorAll('input')){if(el.type==='checkbox')el.checked=!!S.car[el.name];else el.value=S.car[el.name]||''}}
 function renderTop(){const t={ritten:'Ritten',overzicht:'Overzicht',inst:'Instellingen'}[tab];$('#tbTitle').textContent=t;
   $('#tbActions').innerHTML=tab==='ritten'&&!openRide()?`<button class="circ glass" type="button" data-act="new" aria-label="Rit achteraf invoeren">${PLUS}</button>`:tab==='overzicht'?`<button class="circ glass" type="button" data-act="export" aria-label="Deel export">${SHARE}</button>`:''}
 function render(){renderDrafts();renderRitten();renderOverzicht();renderInst();renderTop()}
@@ -556,7 +571,7 @@ function quickRoutes(){
 const HEAD=['Datum','Rit-nr','Beginstand kilometerteller','Eindstand kilometerteller','Aantal kilometers','Beginadres rit','Eindadres rit','Afwijkende route','Karakter van de rit','Bijzonderheden'];
 function table(y){const list=inYear(annotated(),y);const s=stats(list);const c=S.car;
   const rows=list.map(r=>[nlDate(r.datum),r.nr,r.begin??'',r.eind??'',r.km??'',r.van||'',r.naar||'',r.route||'',r.karakter==='prive'?'Privé':'Zakelijk',[r.omrij?`Privé-omrijkilometers: ${r.omrij}`:'',r.bijz||'',r.eind==null?'Rit nog niet afgerond':''].filter(Boolean).join('. ')]);
-  return[['Naam',c.naam||'','','Burgerservicenummer',''],['Merk auto',c.merk||'','Type auto',c.type||'','Kenteken',c.kenteken||'','Ter beschikking sinds',nlDate(c.sinds),'Ter beschikking tot',nlDate(c.tot)],[],HEAD,...rows,[],['Totaal zakelijke kilometers',s.zak],['Totaal privékilometers',s.pri],['Totaal kilometers',s.tot]]}
+  return[['Naam',c.naam||'','','Burgerservicenummer',''],['Merk auto',c.merk||'','Type auto',c.type||'','Kenteken',c.kenteken||'','Ter beschikking sinds',nlDate(c.sinds),'Ter beschikking tot',nlDate(c.tot)],[],HEAD,...rows,[],['Totaal zakelijke kilometers',s.zak],['Totaal privékilometers',s.pri],['Totaal kilometers',s.tot],...(rato(y)?[['Toegestane privékilometers naar rato',limitFor(y)]]:[])]}
 // Cellen die met = + - @ beginnen kan Excel als formule uitvoeren; zet er een apostrof voor (getallen blijven getallen).
 const safeCell=v=>typeof v==='number'?String(v):(s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s)(String(v));
 const q=v=>{v=safeCell(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -577,7 +592,7 @@ async function restore(file){
   const ok=await ask('Back-up terugzetten?',`Je ${S.rides.length} huidige ritten worden vervangen door ${d.rides.length} ritten uit de back-up van ${new Date(d.gemaakt).toLocaleDateString('nl-NL')}.`,[['Annuleer',''],['Vervang','d']]);
   if(ok!==1)return;
   const rides=d.rides.map(cleanRide).filter(Boolean);
-  const car={};for(const k of['naam','merk','type','kenteken'])car[k]=txt(d.car&&d.car[k],80);for(const k of['sinds','tot'])car[k]=isDate(d.car&&d.car[k])?d.car[k]:'';
+  const car={};for(const k of['naam','merk','type','kenteken'])car[k]=txt(d.car&&d.car[k],80);for(const k of['sinds','tot'])car[k]=isDate(d.car&&d.car[k])?d.car[k]:'';car.naarRato=d.car&&d.car.naarRato?'1':'';
   const favs=(Array.isArray(d.favs)?d.favs:[]).slice(0,100).map(f=>({id:txt(f&&f.id,40)||newId(),label:txt(f&&f.label,60),adres:txt(f&&f.adres,200),karakter:['zakelijk','prive'].includes(f&&f.karakter)?f.karakter:'',straal:straalVan(f),lat:num(f&&f.lat),lon:num(f&&f.lon)})).filter(f=>f.adres);
   const places=(Array.isArray(d.places)?d.places:[]).slice(0,500).map(p=>({adres:txt(p&&p.adres,200),lat:num(p&&p.lat),lon:num(p&&p.lon),n:toInt(p&&p.n)||1})).filter(p=>p.adres&&p.lat!=null&&p.lon!=null);
   const drafts=(Array.isArray(d.drafts)?d.drafts:[]).slice(-300).map(cleanDraft).filter(Boolean);
@@ -662,7 +677,7 @@ $('#sf').addEventListener('submit',e=>{e.preventDefault();submitSheet()});
 $('#sdone').onclick=()=>submitSheet();
 $('#sclose').onclick=closeSheet;$('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#camMenu').hidden)showMenu(false);else if(sheet)closeSheet()}});
-$('#carForm').addEventListener('change',async e=>{const el=e.target;let v=el.value.trim();if(el.name==='kenteken'){v=v.toUpperCase();el.value=v}await setKV('car',{...S.car,[el.name]:v});renderRitten();renderOverzicht()});
+$('#carForm').addEventListener('change',async e=>{const el=e.target;let v=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();if(el.name==='kenteken'){v=v.toUpperCase();el.value=v}await setKV('car',{...S.car,[el.name]:v});renderRitten();renderOverzicht()});
 $('#logFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importLog(f)});
 $('#draftIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)draftPhoto(f)});
 $('#restoreFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)});

@@ -96,6 +96,10 @@ button.cell:active{background:var(--fill)}
 .track i.warn{background:var(--orange)}.track i.over{background:var(--red)}
 .banner{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:26px;margin:0 16px 12px;padding:14px 18px;font-size:15px;line-height:1.35;letter-spacing:-.24px}
 .banner svg{flex:none;margin-top:1px}
+.cell input.switch,.switch{appearance:none;-webkit-appearance:none;flex:none;width:51px;min-height:31px;height:31px;border-radius:16px;background:var(--fill);position:relative;transition:background .2s;margin:0;cursor:pointer}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s}
+.cell input.switch:checked{background:var(--green)}
+.switch:checked::after{transform:translateX(20px)}
 .quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 2px}
 .quick>span{width:100%;font-size:13px;color:var(--sec)}
 .quick .chip{background:var(--fill);color:var(--tint);font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -162,8 +166,9 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
     <label class="cell"><span>Kenteken</span><input name="kenteken" autocapitalize="characters" autocorrect="off" placeholder="AB-123-C"></label>
     <label class="cell"><span>Ter beschikking sinds</span><input name="sinds" type="date"></label>
     <label class="cell"><span>Ter beschikking tot</span><input name="tot" type="date"></label>
+    <label class="cell"><span class="grow">Privégrens naar rato</span><input name="naarRato" type="checkbox" class="switch" role="switch"></label>
   </div>
-  <p class="ftr">Je burgerservicenummer bewaart de app niet. Vul het zelf in op de export.</p>
+  <p class="ftr">Heb je deze auto maar een deel van het jaar, zet dan "Privégrens naar rato" aan. Dan rekent de app met maanden/12 × 500 km, op basis van "sinds" en "tot". Ben je alleen van auto gewisseld bij dezelfde werkgever, laat het dan uit: de 500 km geldt dan voor alle auto's samen in dat jaar. Je burgerservicenummer bewaart de app niet. Vul het zelf in op de export.</p>
   <div class="hdr">Vaste adressen</div>
   <div class="group" id="favList"></div>
   <p class="ftr">Tik op een adres als je er bent en kies "Ik ben hier nu". Parkeer je binnen de straal van een vast adres (standaard 200 meter), dan vult de app precies dat adres in. Noem je huisadres "Thuis".</p>
@@ -205,7 +210,7 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
     <button class="cell tint" type="button" data-act="update">Zoek naar update</button>
   </div>
   <p class="ftr">Gebruik je iCloud-back-ups, zet dan in de Instellingen van je iPhone "Geavanceerde gegevensbescherming" aan. Dan kan alleen jij je back-up in iCloud Drive lezen.</p>
-  <p class="ftr" id="ver">Bartje 2.4</p>
+  <p class="ftr" id="ver">Bartje 2.5</p>
 </main>
 
 <style>

@@ -39,6 +39,7 @@ Bartje is een web-app: je installeert hem vanuit Safari op je beginscherm, niet 
 In **Instellingen**:
 
 1. **Bestuurder en auto:** naam, merk, type, kenteken en vanaf wanneer de auto je ter beschikking staat. Deze gegevens komen bovenaan de export.
+   Heb je de auto maar een deel van het jaar, zet dan **Privégrens naar rato** aan. De grens wordt dan maanden/12 × 500 km, berekend uit "ter beschikking sinds" en "tot" (een gedeeltelijke maand telt naar dagen, afgerond naar beneden). Voorbeeld: sinds 1 oktober geeft 3/12 × 500 = 125 km. Ben je alleen van auto gewisseld bij dezelfde werkgever, laat het dan uit: dan telt de 500 km voor alle auto's samen in dat jaar.
 2. **Vaste adressen:** stel **Thuis** in en voeg adressen toe waar je vaak komt, zoals je kantoor. Sta je op zo'n adres, tik dan op **Ik ben hier nu**; dan legt de app de plek vast. Per adres stel je in binnen welke afstand de app het herkent (100, 200, 300 of 500 meter) en of ritten ernaartoe zakelijk of privé zijn.
 3. **Back-up:** maak meteen een eerste back-up (zie hieronder).
 
