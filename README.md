@@ -1,6 +1,8 @@
-# Ritten
+<img src="icons/icon-192.png" width="96" alt="Bartje-logo: een kat die ligt te slapen in de letter B">
 
-**Gratis rittenregistratie voor de auto van de zaak, op je iPhone.** Zonder account, zonder abonnement en zonder server: je ritten blijven op je eigen telefoon.
+# Bartje
+
+**Gratis rittenregistratie voor de auto van de zaak, op je iPhone.** Zonder account, zonder abonnement en zonder server. Je ritten, adressen en locaties verlaten je telefoon nooit.
 
 **Open de app: [jkmprs.github.io/ritten](https://jkmprs.github.io/ritten/)**
 
@@ -13,7 +15,7 @@
 ## Wat het doet
 
 - **Ritten vastleggen in twee tikken.** Bij vertrek "Rit starten", bij aankomst "Rit afronden". Kilometerstand en vertrekadres staan al ingevuld vanuit je vorige rit.
-- **Kilometerstand lezen van een foto.** Maak een foto van je dashboard; de app leest de stand en bepaalt waar je bent. Bij "Thuis" of een ander vast adres herkent hij dat meteen.
+- **Kilometerstand lezen van een foto.** Maak een foto van je dashboard; de app leest de stand en herkent waar je bent aan je vaste adressen, zoals "Thuis", en aan plekken waar je eerder was.
 - **Een hele dag in één keer.** Kies de dashboardfoto's van een dag uit je fotobibliotheek; de app zet ze op volgorde en maakt er de ritten van.
 - **Volgens het model van de Belastingdienst.** Per rit: datum, ritnummer, begin- en eindstand, begin- en eindadres, afwijkende route, zakelijk of privé, en bijzonderheden zoals privé-omrijkilometers.
 - **Controle terwijl je invult.** De app waarschuwt als kilometerstanden niet op elkaar aansluiten, en houdt bij hoeveel privékilometers je dit jaar hebt gereden ten opzichte van de grens van 500 km.
@@ -22,11 +24,11 @@
 
 ## Installeren
 
-Ritten is een web-app: je installeert hem vanuit Safari op je beginscherm, niet via de App Store.
+Bartje is een web-app: je installeert hem vanuit Safari op je beginscherm, niet via de App Store.
 
 1. Open **[jkmprs.github.io/ritten](https://jkmprs.github.io/ritten/)** in **Safari** op je iPhone, het liefst met wifi (de eerste keer komt er ongeveer 15 MB binnen).
 2. Tik op het **deelsymbool** (vierkantje met pijl omhoog) en kies **Zet op beginscherm**.
-3. Open Ritten **vanaf je beginscherm**. Gebruik de app altijd zo, niet in Safari: alleen dan blijven je ritten bewaard.
+3. Open Bartje **vanaf je beginscherm**. Gebruik de app altijd zo, niet in Safari: alleen dan blijven je ritten bewaard.
 4. Ga naar **Instellingen** en wacht tot **Klaar voor offline gebruik** op **Ja** staat.
 
 ## Eerste keer instellen
@@ -47,7 +49,7 @@ Je burgerservicenummer vraagt en bewaart de app niet. Dat vul je zelf in op de e
 - **Achteraf invoeren:** voor een rit die je vergeten bent. Tik op een rit in de lijst om hem te wijzigen of te verwijderen.
 
 **Met een foto van het dashboard** (cameraknop rechtsonder)
-- **Foto maken:** snel, voor als je bij de auto staat. De app leest de stand en gebruikt je locatie van dat moment. Heb je geen rit open, dan start hij er een; heb je wel een rit open, dan rondt hij die af. Deze foto wordt niet in je fotobibliotheek bewaard.
+- **Foto maken:** snel, voor als je bij de auto staat. De app leest de stand en vergelijkt je locatie van dat moment met plekken die hij kent. Is de plek nieuw, dan typ je het adres één keer; daarna herkent de app hem zelf. Heb je geen rit open, dan start hij er een; heb je wel een rit open, dan rondt hij die af. Deze foto wordt niet in je fotobibliotheek bewaard.
 - **Kies uit Foto's:** kies één of meer foto's die je met de gewone Camera-app hebt gemaakt. Bij meerdere foto's maakt de app de ritten ertussen. Tik in de fotokiezer op **Opties** en zet **Locatie** aan, anders weet de app niet waar de foto is gemaakt.
 - Staat een stand in het **oranje**, dan is hij niet zeker herkend. Controleer het getal, of trek op de foto een kader rond de kilometerteller om alleen dat stuk opnieuw te laten lezen.
 
@@ -64,21 +66,30 @@ Bewaar elk jaar een export. De Belastingdienst kan tot zeven jaar terug gegevens
 Je ritten staan alleen op je iPhone. Er is geen account en geen automatische sync, dus de back-up maak je zelf:
 
 1. **Instellingen → Back-up → Maak nu een back-up.**
-2. Kies in het deelmenu **Bewaar in Bestanden** en dan een map in **iCloud Drive**, bijvoorbeeld "Ritten".
+2. Kies in het deelmenu **Bewaar in Bestanden** en dan een map in **iCloud Drive**, bijvoorbeeld "Bartje".
 
 De app herinnert je eraan: bij je eerste ritten, als je laatste back-up een week oud is en er iets is gewijzigd, en aan het begin van elke maand. Na een export biedt de app ook meteen een back-up aan.
 
-**Nieuwe iPhone of app per ongeluk verwijderd?** Installeer Ritten opnieuw (zie Installeren), ga naar **Instellingen → Back-up → Zet een back-up terug** en kies je laatste back-upbestand uit iCloud Drive.
+**Nieuwe iPhone of app per ongeluk verwijderd?** Installeer Bartje opnieuw (zie Installeren), ga naar **Instellingen → Back-up → Zet een back-up terug** en kies je laatste back-upbestand uit iCloud Drive.
 
 ## Privacy
 
-- Je ritten, adressen en foto's blijven op je iPhone. Er is geen account, geen server en geen tracking of statistieken.
-- Foto's worden op je telefoon zelf gelezen; ze worden nergens heen gestuurd.
-- Alleen als de app een adres bij een locatie moet opzoeken, gaan de coördinaten naar [OpenStreetMap](https://nominatim.openstreetmap.org/). Zonder internet, of als je dat niet wilt, typ je het adres zelf in of kies je een vast adres.
+Bartje is gebouwd om **geen enkel gegeven** over jou of je ritten naar buiten te sturen.
+
+- **Alles staat op je iPhone.** Ritten, adressen, locaties en foto's worden alleen in de opslag van je telefoon bewaard. Er is geen account, geen server, geen tracking en geen statistiek.
+- **Plekken herkennen gebeurt lokaal.** De app zoekt nergens een adres op. Hij herkent een plek aan je vaste adressen en aan plekken waar je eerder een adres hebt ingetypt. Een nieuwe plek typ je één keer zelf.
+- **Foto's worden op je telefoon gelezen** en nergens heen gestuurd. De app bewaart de foto's niet.
+- **Geen gegevens over het netwerk.** De app draait volledig uit zijn eigen opslag op je iPhone. Alleen bij installeren en bij **Zoek naar update** (Instellingen) haalt hij bestanden van deze website. Er gaan nooit ritten, adressen, locaties of foto's mee.
+- **Beveiligd tegen per ongeluk lekken.** Een strikte beveiligingsregel (Content-Security-Policy) verbiedt de app om verbinding te maken met welke andere website dan ook.
+
+**Wat er technisch wél kan gebeuren, en wat dat betekent**
+- Bij installeren en bij "Zoek naar update" ziet GitHub, dat deze website host, je IP-adres en welk type browser je gebruikt, zoals bij elk bezoek aan een website. Niet je ritten, adressen of locatie.
+- Daarnaast vraagt je iPhone bij het openen van de app zelf even aan de website of er een nieuwe versie is. Dat is standaardgedrag van iOS voor web-apps en de app kan het niet uitzetten. Het is één klein verzoek zonder gegevens van jou, maar GitHub kan daaraan zien vanaf welk IP-adres en wanneer de app wordt geopend. Gebruik je **iCloud Privé-doorgifte** (Instellingen → je naam → iCloud), dan ziet GitHub je echte IP-adres niet. Zonder internet gebeurt er niets, en de app werkt gewoon.
+- **Back-ups en exports** gaan alleen waar jij ze naartoe stuurt. Een back-up in iCloud Drive is standaard versleuteld, maar Apple heeft daarbij de sleutel. Zet **Geavanceerde gegevensbescherming** aan (Instellingen → je naam → iCloud) als je wilt dat alleen jij hem kunt lezen.
 
 ## Goed om te weten
 
-- **Geen officieel keurmerk.** Ritten is geen gecertificeerd ritregistratiesysteem. Een handmatige registratie mag, mits alle verplichte gegevens erin staan, maar jij blijft verantwoordelijk voor een sluitende registratie. Vraag je werkgever of deze vorm akkoord is. Dit is geen fiscaal advies.
+- **Geen officieel keurmerk.** Bartje is geen gecertificeerd ritregistratiesysteem. Een handmatige registratie mag, mits alle verplichte gegevens erin staan, maar jij blijft verantwoordelijk voor een sluitende registratie. Vraag je werkgever of deze vorm akkoord is. Dit is geen fiscaal advies.
 - **Gemaakt voor de iPhone.** De app werkt in Safari op iOS. In andere browsers werkt veel ook, maar dat is niet getest.
 - **De fotoherkenning is niet perfect.** Echte dashboards met schittering, schuine hoeken of segmentdisplays zijn lastiger dan een nette foto. Controleer de gelezen stand altijd.
 - **Een foto via "Foto maken" heeft geen GPS.** Safari haalt de locatie uit een foto die je vanuit een website maakt. Daarom gebruikt de app dan je locatie van dat moment.
@@ -95,9 +106,10 @@ Let op: ritten zijn gebonden aan het adres waar je de app installeert. Verhuis j
 
 | Bestand | Wat het doet |
 |---|---|
-| `index.html` | De app |
+| `index.html` | De app: opmaak en beveiligingsregels |
+| `app.js` | De werking van de app |
 | `ocr.js` | Kilometerstand lezen en opnametijd en GPS uit de foto halen |
-| `sw.js` | Offline-cache: bewaart bij installatie alle bestanden, en valt terug op de bewaarde versie als de site niet bereikbaar is |
-| `manifest.webmanifest`, `icons/` | Naam en icoon op het beginscherm |
+| `sw.js` | Offline-cache: bewaart bij installatie alle bestanden; daarna draait de app volledig daaruit, zonder verbinding |
+| `manifest.webmanifest`, `icons/` | Naam en icoon op het beginscherm (`icons/logo.svg` is het bronbestand van het logo) |
 | `lib/` | [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0, tesseract.js-core 7.0.0 en Engelse taaldata voor de tekstherkenning (Apache 2.0, licenties in de map) |
 | `docs/` | Afbeeldingen voor deze README (met verzonnen voorbeeldgegevens) |
