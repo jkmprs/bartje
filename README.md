@@ -16,6 +16,9 @@
 
 - **Ritten vastleggen in twee tikken.** Bij vertrek "Rit starten", bij aankomst "Rit afronden". Kilometerstand en vertrekadres staan al ingevuld vanuit je vorige rit.
 - **Kilometerstand lezen van een foto.** Maak een foto van je dashboard; de app leest de stand en herkent waar je bent aan je vaste adressen, zoals "Thuis", en aan plekken waar je eerder was.
+- **Ritten die je auto zelf vastlegt.** Met twee automatiseringen in de app Opdrachten noteert je iPhone bij in- en uitstappen tijd en plek, alleen in jouw auto. Bartje maakt daar conceptritten van; jij vult de kilometerstand aan en bevestigt.
+- **Altijd precies je vaste adres.** Parkeer je binnen de straal van een vast adres (standaard 200 meter, per adres instelbaar), dan vult de app dat adres in en niet een adres een paar huizen verderop.
+- **Vaste routes met één tik.** Routes die je vaker reed, staan als knop klaar, met een voorstel voor de eindstand.
 - **Een hele dag in één keer.** Kies de dashboardfoto's van een dag uit je fotobibliotheek; de app zet ze op volgorde en maakt er de ritten van.
 - **Volgens het model van de Belastingdienst.** Per rit: datum, ritnummer, begin- en eindstand, begin- en eindadres, afwijkende route, zakelijk of privé, en bijzonderheden zoals privé-omrijkilometers.
 - **Controle terwijl je invult.** De app waarschuwt als kilometerstanden niet op elkaar aansluiten, en houdt bij hoeveel privékilometers je dit jaar hebt gereden ten opzichte van de grens van 500 km.
@@ -36,7 +39,7 @@ Bartje is een web-app: je installeert hem vanuit Safari op je beginscherm, niet 
 In **Instellingen**:
 
 1. **Bestuurder en auto:** naam, merk, type, kenteken en vanaf wanneer de auto je ter beschikking staat. Deze gegevens komen bovenaan de export.
-2. **Vaste adressen:** stel **Thuis** in en voeg adressen toe waar je vaak komt, zoals je kantoor. Sta je op zo'n adres, tik dan op **Ik ben hier nu**; dan herkent de app foto's die je daar maakt het best. Je kunt per adres instellen of ritten ernaartoe zakelijk of privé zijn.
+2. **Vaste adressen:** stel **Thuis** in en voeg adressen toe waar je vaak komt, zoals je kantoor. Sta je op zo'n adres, tik dan op **Ik ben hier nu**; dan legt de app de plek vast. Per adres stel je in binnen welke afstand de app het herkent (100, 200, 300 of 500 meter) en of ritten ernaartoe zakelijk of privé zijn.
 3. **Back-up:** maak meteen een eerste back-up (zie hieronder).
 
 Je burgerservicenummer vraagt en bewaart de app niet. Dat vul je zelf in op de export als je werkgever of de Belastingdienst erom vraagt.
@@ -52,6 +55,25 @@ Je burgerservicenummer vraagt en bewaart de app niet. Dat vul je zelf in op de e
 - **Foto maken:** snel, voor als je bij de auto staat. De app leest de stand en vergelijkt je locatie van dat moment met plekken die hij kent. Is de plek nieuw, dan typ je het adres één keer; daarna herkent de app hem zelf. Heb je geen rit open, dan start hij er een; heb je wel een rit open, dan rondt hij die af. Deze foto wordt niet in je fotobibliotheek bewaard.
 - **Kies uit Foto's:** kies één of meer foto's die je met de gewone Camera-app hebt gemaakt. Bij meerdere foto's maakt de app de ritten ertussen. Tik in de fotokiezer op **Opties** en zet **Locatie** aan, anders weet de app niet waar de foto is gemaakt.
 - Staat een stand in het **oranje**, dan is hij niet zeker herkend. Controleer het getal, of trek op de foto een kader rond de kilometerteller om alleen dat stuk opnieuw te laten lezen.
+
+**Automatisch met je auto (CarPlay of Bluetooth)**
+
+Bartje kan zelf niet zien wanneer je in de auto stapt; een web-app mag niet op de achtergrond draaien. De app Opdrachten op je iPhone kan dat wel. Die schrijft bij instappen en uitstappen een regel in een tekstbestand in iCloud Drive, en Bartje leest dat bestand als jij het kiest. De stappen staan in de app bij **Instellingen → Automatisch vastleggen met je auto**. Kort:
+
+1. Maak in Opdrachten een automatisering met de trigger **Bluetooth**, kies als apparaat **alleen je eigen auto**, met **Is verbonden** en **Voer direct uit**. Zo telt een andere auto met CarPlay niet mee.
+2. Acties: **Haal huidige locatie op**, dan **Tekst** met `start;` + huidige datum (notatie ISO 8601, met tijd) + `;` + breedtegraad + `;` + lengtegraad, dan **Voeg toe aan tekstbestand** met `Bartje/ritlog.txt` in iCloud Drive en **Maak nieuwe regel** aan.
+3. Een tweede automatisering, hetzelfde maar met **Is losgekoppeld** en `stop;`.
+
+Een regel ziet er dan zo uit: `start;2026-12-10T08:12:03+01:00;52,37;4,89`.
+
+Daarna, wanneer je wilt: **cameraknop → Ritlog inlezen** (of **Instellingen → Ritlog inlezen**) en kies `ritlog.txt`. Bovenaan **Ritten** verschijnen de ritten onder **Te controleren**:
+- Begin- en eindadres zijn ingevuld als de plek bekend is. Een nieuwe plek typ je één keer; daarna herkent de app hem.
+- De beginstand komt van je vorige rit. Voor de eindstand doet de app een voorstel: van dezelfde route als je die eerder reed, anders een schatting op basis van de afstand. **Controleer die altijd met je kilometerteller**, of kies **Eindstand uit foto**.
+- Werk van oud naar nieuw. Een rit die niet van jou is, verwijder je met **Niet mijn rit**.
+- Korter dan 5 minuten stilstaan, zoals tanken, blijft één rit. De auto even aanzetten zonder te rijden, telt niet.
+- Elke rit wordt maar één keer ingelezen. Je kunt het bestand dus gewoon laten groeien, of het af en toe weggooien; Opdrachten maakt het dan opnieuw aan.
+
+Verbindt je iPhone alleen met een kabel met CarPlay, zonder Bluetooth, gebruik dan de trigger **CarPlay**. Die kan geen bepaalde auto kiezen, dus ritten in een andere auto verwijder je met **Niet mijn rit**.
 
 **Tip:** maak je dashboardfoto's met de gewone Camera-app. Ze staan dan met tijd en locatie in je fotobibliotheek (en in iCloud Foto's als je dat gebruikt). Raak je ooit je app-gegevens kwijt, dan bouwt "Kies uit Foto's" je ritten er opnieuw uit op.
 
@@ -79,6 +101,7 @@ Bartje is gebouwd om **geen enkel gegeven** over jou of je ritten naar buiten te
 - **Alles staat op je iPhone.** Ritten, adressen, locaties en foto's worden alleen in de opslag van je telefoon bewaard. Er is geen account, geen server, geen tracking en geen statistiek.
 - **Plekken herkennen gebeurt lokaal.** De app zoekt nergens een adres op. Hij herkent een plek aan je vaste adressen en aan plekken waar je eerder een adres hebt ingetypt. Een nieuwe plek typ je één keer zelf.
 - **Foto's worden op je telefoon gelezen** en nergens heen gestuurd. De app bewaart de foto's niet.
+- **De ritlog blijft in jouw iCloud Drive.** Opdrachten schrijft het bestand op je eigen iPhone; Bartje leest het alleen als jij het kiest. Het bevat tijden en locaties, dus net als bij back-ups helpt **Geavanceerde gegevensbescherming** om het alleen voor jou leesbaar te maken.
 - **Geen gegevens over het netwerk.** De app draait volledig uit zijn eigen opslag op je iPhone. Alleen bij installeren en bij een nieuwe versie haalt hij bestanden van deze website. Er gaan nooit ritten, adressen, locaties of foto's mee.
 - **Beveiligd tegen per ongeluk lekken.** Een strikte beveiligingsregel (Content-Security-Policy) verbiedt de app om verbinding te maken met welke andere website dan ook.
 

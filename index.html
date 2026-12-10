@@ -96,6 +96,15 @@ button.cell:active{background:var(--fill)}
 .track i.warn{background:var(--orange)}.track i.over{background:var(--red)}
 .banner{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:26px;margin:0 16px 12px;padding:14px 18px;font-size:15px;line-height:1.35;letter-spacing:-.24px}
 .banner svg{flex:none;margin-top:1px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 2px}
+.quick>span{width:100%;font-size:13px;color:var(--sec)}
+.quick .chip{background:var(--fill);color:var(--tint);font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.steps summary{color:var(--tint);cursor:pointer;list-style:none}
+.steps summary::-webkit-details-marker{display:none}
+.steps ol{margin:10px 0 8px;padding-left:22px;font-size:15px;line-height:1.4;color:var(--label)}
+.steps li{margin-bottom:8px}
+.steps .lbl{font-size:14px}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
 .banner b{display:block;font-size:16px;margin-bottom:2px}
 .banner button{border:0;background:none;color:var(--tint);padding:6px 0 0;font-size:15px;font-weight:600}
 .ride{align-items:flex-start}
@@ -118,6 +127,7 @@ button.cell:active{background:var(--fill)}
   <p class="sub" id="carLine">Stel je auto in bij Instellingen.</p>
   <div id="notes"></div>
   <section id="hero" class="hero" aria-live="polite"></section>
+  <div id="drafts"></div>
   <div id="list"></div>
 </main>
 
@@ -156,7 +166,7 @@ button.cell:active{background:var(--fill)}
   <p class="ftr">Je burgerservicenummer bewaart de app niet. Vul het zelf in op de export.</p>
   <div class="hdr">Vaste adressen</div>
   <div class="group" id="favList"></div>
-  <p class="ftr">Tik op een adres als je er bent en kies "Ik ben hier nu". Dan herkent de app foto's die je daar maakt (binnen 250 meter). Noem je huisadres "Thuis".</p>
+  <p class="ftr">Tik op een adres als je er bent en kies "Ik ben hier nu". Parkeer je binnen de straal van een vast adres (standaard 200 meter), dan vult de app precies dat adres in. Noem je huisadres "Thuis".</p>
   <div class="hdr">Back-up</div>
   <div class="group" id="backupBox"></div>
   <p class="ftr">Kies in het deelmenu "Bewaar in Bestanden" en dan een map in iCloud Drive, bijvoorbeeld "Bartje". De app herinnert je wekelijks en aan het begin van elke maand. Op een nieuwe iPhone zet je de laatste back-up terug.</p>
@@ -169,6 +179,25 @@ button.cell:active{background:var(--fill)}
     <div class="cell"><span class="grow">Klaar voor offline gebruik</span><span class="val" id="offlineVal">Controleren…</span></div>
     <div class="cell"><span class="grow">Blijvende opslag</span><span class="val" id="persistVal">Controleren…</span></div>
   </div>
+  <div class="hdr">Automatisch vastleggen met je auto</div>
+  <div class="group">
+    <div class="cell stack"><span>Zo werkt het</span><span class="lbl" style="font-size:15px">Je iPhone schrijft bij instappen en uitstappen de tijd en de plek in een tekstbestand in iCloud Drive. Alleen in jouw auto, niet in een andere auto. Bartje maakt daar ritten van, met precies het vaste adres als je binnen de straal parkeert. Jij vult de kilometerstand aan en bevestigt.</span></div>
+    <details class="cell stack steps"><summary>Instellen in Opdrachten, eenmalig</summary>
+      <ol>
+        <li>Open de app Opdrachten, tik op Automatisering en dan op het plusteken.</li>
+        <li>Kies Bluetooth. Tik bij Apparaat op Kies en vink alleen je eigen auto aan. Laat "Is verbonden" aan, kies "Voer direct uit" en tik op Volgende en dan op "Nieuwe lege automatisering".</li>
+        <li>Voeg de actie "Haal huidige locatie op" toe.</li>
+        <li>Voeg de actie "Tekst" toe. Typ <code>start;</code> en zet daarachter de variabele Huidige datum. Tik op die variabele en kies als notatie ISO 8601, met tijd. Typ dan <code>;</code>, zet daarachter Huidige locatie en kies Breedtegraad. Typ weer <code>;</code> en zet daarachter Huidige locatie met Lengtegraad.</li>
+        <li>Voeg de actie "Voeg toe aan tekstbestand" toe, met als bestand <code>Bartje/ritlog.txt</code> in iCloud Drive, en zet "Maak nieuwe regel" aan.</li>
+        <li>Maak een tweede automatisering die precies hetzelfde doet, maar met "Is losgekoppeld" en <code>stop;</code> in plaats van <code>start;</code>.</li>
+      </ol>
+      <span class="lbl">Een regel ziet er zo uit: <code>start;2026-12-10T08:12:03+01:00;52,37;4,89</code>. Werkt je auto alleen met een kabel en niet met Bluetooth? Kies dan bij stap 2 CarPlay. Die herkent geen bepaalde auto, dus verwijder ritten in een andere auto met "Niet mijn rit".</span>
+    </details>
+    <div class="cell"><span class="grow">Laatst ingelezen</span><span class="val" id="logVal">Nog niet</span></div>
+    <button class="cell tint" type="button" data-act="log">Ritlog inlezen</button>
+  </div>
+  <p class="ftr">Het bestand blijft in jouw iCloud Drive. Bartje leest het alleen als jij het kiest, en elke rit maar één keer. Een rit komt pas in je registratie als je hem bevestigt.</p>
+  <input type="file" id="logFile" accept=".txt,text/plain" hidden>
   <div class="hdr">Privacy</div>
   <div class="group">
     <div class="cell stack"><span>Er gaat niets naar buiten</span><span class="lbl" style="font-size:15px">Ritten, adressen, locaties en foto's blijven op deze iPhone. Er is geen account, geen server en geen tracking. Bij het openen vraagt je iPhone alleen of er een nieuwe versie van de app is, en haalt die dan op. Daarbij gaan geen gegevens van jou mee. Met "Zoek naar update" kun je direct kijken.</span></div>
@@ -176,7 +205,7 @@ button.cell:active{background:var(--fill)}
     <button class="cell tint" type="button" data-act="update">Zoek naar update</button>
   </div>
   <p class="ftr">Gebruik je iCloud-back-ups, zet dan in de Instellingen van je iPhone "Geavanceerde gegevensbescherming" aan. Dan kan alleen jij je back-up in iCloud Drive lezen.</p>
-  <p class="ftr" id="ver">Bartje 2.3</p>
+  <p class="ftr" id="ver">Bartje 2.4</p>
 </main>
 
 <style>
@@ -190,6 +219,7 @@ button.cell:active{background:var(--fill)}
 .fab svg{width:28px;height:28px;position:relative;z-index:1}
 .menu{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:7;width:min(290px,calc(100% - 32px));border-radius:26px;padding:6px;transform-origin:bottom right;animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
 .menu[hidden]{display:none}
+.menu button[hidden]{display:none}
 .menu button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:6px 14px;border:0;background:none;border-radius:20px;font-size:17px;text-align:left;position:relative;z-index:1}
 .menu button:active{background:var(--fill)}
 .menu button svg{width:22px;height:22px;color:var(--label);flex:none}
@@ -210,9 +240,11 @@ button.cell:active{background:var(--fill)}
 <div class="menu glass" id="camMenu" role="menu" hidden>
   <button role="menuitem" type="button" data-act="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 8.2A2.2 2.2 0 0 1 5.2 6h2.3l1.6-2.2h5.8L16.5 6h2.3A2.2 2.2 0 0 1 21 8.2v9.6a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 17.8z"/><circle cx="12" cy="12.6" r="3.7"/></svg><span>Foto maken<small>Snel, maar niet bewaard in Foto's</small></span></button>
   <button role="menuitem" type="button" data-act="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="5" width="15" height="14" rx="2.5"/><path d="M6.5 5V3.8A1.8 1.8 0 0 1 8.3 2h11A2.7 2.7 0 0 1 22 4.7v10.5a1.8 1.8 0 0 1-1.8 1.8H18"/><path d="m3 16 4.2-4 3.3 3 2.5-2.2L18 17"/></svg><span>Kies uit Foto's<small>Met locatie. Ook een hele dag tegelijk</small></span></button>
+  <button role="menuitem" type="button" data-act="log" id="menuLog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Ritlog inlezen<small>Ritten die je auto vastlegde</small></span></button>
 </div>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="libIn" accept="image/*" multiple hidden>
+<input type="file" id="draftIn" accept="image/*" hidden>
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:10;opacity:0;transition:opacity .28s}
