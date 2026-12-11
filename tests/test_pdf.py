@@ -52,7 +52,7 @@ async def main():
         check(tot[-3:]==['2.477 km','323 km','2.800 km'],'totalen zakelijk, privé en totaal')
         widths=re.findall(rb'BT [\d.]+ g /F\d [\d.]+ Tf ([\d.]+) ',pdf)
         check(max(float(w) for w in widths)<841.89-30,'geen tekst buiten de pagina')
-        await pg.click('.alert button:not(.p)') if await pg.query_selector('.alert') else None
+        await dismiss(pg)
         print('hosts:',hosts,'| fouten:',errs)
         check(hosts=={'localhost:8765'} and not errs,'geen andere hosts en geen paginafouten')
         await b.close()

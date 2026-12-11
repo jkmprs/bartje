@@ -46,3 +46,8 @@ def finish(name=None):
     name=name or Path(sys.argv[0]).name
     if FAILS: print(f'\n{name}: {len(FAILS)} controle(s) mislukt:'); [print('  -',f) for f in FAILS]; sys.exit(1)
     print(f'\n{name}: alle controles geslaagd')
+async def dismiss(pg,timeout=3000):
+    """Sluit een vraag als 'Ook een back-up maken?' met de eerste knop, als hij binnen de tijd verschijnt."""
+    try: await pg.wait_for_selector('.alert',timeout=timeout)
+    except Exception: return False
+    await pg.click('.alert button:not(.p)'); await pg.wait_for_timeout(200); return True

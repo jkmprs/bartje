@@ -38,7 +38,7 @@ async def main():
         async with pg.expect_download() as dl: await pg.click('#ov [data-act=export]')
         d=await dl.value;ex=[l for l in open(await d.path(),encoding='utf-8-sig').read().splitlines() if 'toegestane' in l.lower() or 'privékilometers' in l.lower()];print('export:',ex)
         check('Toegestane privékilometers naar rato;125' in ex and 'Privékilometers in de periode ter beschikking;150' in ex,'export bevat periode en grens naar rato')
-        await pg.click('.alert button');await pg.wait_for_timeout(300);await pg.click('.tabbar [data-tab=inst]');el=await pg.query_selector('#carForm');await el.scroll_into_view_if_needed();await pg.screenshot(path=str(OUT/'s10.png'))
+        await dismiss(pg);await pg.click('.tabbar [data-tab=inst]');el=await pg.query_selector('#carForm');await el.scroll_into_view_if_needed();await pg.screenshot(path=str(OUT/'s10.png'))
         print('hosts',hosts,'fouten',errs);check(hosts=={'localhost:8765'} and not errs,'geen andere hosts en geen paginafouten');await b.close()
 asyncio.run(main())
 finish()

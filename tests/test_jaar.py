@@ -36,7 +36,7 @@ async def main():
         await ov()
         async with pg.expect_download(): await pg.click('#ov .chip[data-act=pdf]')
         await pg.wait_for_timeout(300)
-        if await pg.query_selector('.alert'): await pg.click('.alert button:not(.p)'); await pg.wait_for_timeout(200)
+        await dismiss(pg)
         async with pg.expect_download(): await pg.click('#ov .chip[data-act=backup]')
         await pg.wait_for_timeout(500)
         t=await ov(); print('3. na afronden:',[l for l in t.split('\n') if any(k in l for k in ('aan','adres','xport','ack-up'))])

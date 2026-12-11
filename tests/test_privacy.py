@@ -65,7 +65,7 @@ async def main():
         line=[l for l in csv.splitlines() if 'HYPERLINK' in l][0]
         print('G. export formule-cel:',line)
         check('"\'=HYPERLINK' in line and "'+31" in line,'export neutraliseert formules')
-        await pg.click('.alert button:not(.p)') if await pg.query_selector('.alert') else None
+        await dismiss(pg)
         server_during_use=log()
         print('H. verzoeken aan server tijdens normaal gebruik:',server_during_use or 'geen')
         check(all(x.startswith('GET /sw.js') for x in server_during_use),'tijdens gebruik alleen de updatecontrole van sw.js')
