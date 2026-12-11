@@ -60,6 +60,7 @@ async def main():
         # 1. vaste route in de kaart
         q=await pg.inner_text('#hero')
         print('1. vaste routes in kaart:', re.findall(r'Kantoor · [\d.]+ km',q))
+        check(re.findall(r'Kantoor · [\d.]+ km',q)==['Kantoor · 47 km'],'vaste route naar Kantoor met 47 km')
         await pg.click('[data-quick="0"]'); await pg.wait_for_timeout(300)
         print('   snelle rit: naar =',await pg.input_value('#sf input[name=naar]'),'| voorstel:',await pg.inner_text('#sugBox'))
         await pg.click('#sclose'); await pg.wait_for_timeout(450)
@@ -70,6 +71,7 @@ async def main():
         drafts=await pg.evaluate(KV,'drafts')
         for d in drafts: print('   concept',d['start'][5:16],'|',d['van'] or '(onbekend)','->',d['naar'] or '(onbekend)','| hemels',d['hemels'])
         print('   alert/dialogen:',dialogs,'| img in pagina:',await pg.eval_on_selector_all('#drafts img','e=>e.length'))
+        check(len(drafts)==4 and drafts[0]['van']==THUIS and drafts[0]['naar']==KANT and not dialogs,'4 concepten, eerste van Thuis naar Kantoor, geen dialogen')
         await pg.screenshot(path=str(OUT/'s9_drafts.png'),full_page=True)
         # 3. eerste concept bevestigen met het routevoorstel
         await pg.click('#drafts [data-draft]'); await pg.wait_for_timeout(400)
@@ -78,9 +80,11 @@ async def main():
         await pg.click('[data-sug]'); await pg.click('#sdone'); await pg.wait_for_timeout(600)
         rides=await pg.evaluate(RIDES); r=[x for x in rides if x.get('bron')=='ritlog']
         print('   opgeslagen:',[(x['begin'],x['eind'],x['naar'][:8],x.get('log')) for x in r],'| concepten over:',len(await pg.evaluate(KV,'drafts')))
+        check([(x['begin'],x['eind']) for x in r]==[(9988,10035)] and len(await pg.evaluate(KV,'drafts'))==3,'eerste concept bevestigd met het routevoorstel')
         # 4. tweede: onbekende bestemming invullen, schatting gebruiken
         await pg.click('#drafts [data-draft]'); await pg.wait_for_timeout(400)
         print('4. begin:',await pg.input_value('#sf input[name=begin]'),'| naar:',repr(await pg.input_value('#sf input[name=naar]')),'| voorstel:',await pg.inner_text('#sugBox'))
+        check(await pg.input_value('#sf input[name=naar]')=='' and 'schatting' in await pg.inner_text('#sugBox'),'onbekende bestemming leeg, schatting als voorstel')
         await pg.fill('#sf input[name=naar]','Industrieweg 9, 4567 GH Ergens'); await pg.dispatch_event('#sf input[name=naar]','input')
         # eindstand uit een foto
         await pg.set_input_files('#draftIn',PH[0]); await wait_text(pg,'#tmsg','ingevuld|Geen|lukte',90)
@@ -92,11 +96,14 @@ async def main():
         # 5. derde concept: van is nu de geleerde plek
         await pg.click('#drafts [data-draft]'); await pg.wait_for_timeout(400)
         print('5. van (net geleerd):',await pg.input_value('#sf input[name=van]'),'| naar:',await pg.input_value('#sf input[name=naar]'))
+        check(await pg.input_value('#sf input[name=van]')=='Industrieweg 9, 4567 GH Ergens','net geleerde plek wordt herkend')
         await pg.click('[data-act=deldraft]'); await pg.wait_for_timeout(300); await pg.click('.alert button.d'); await pg.wait_for_timeout(500)
         print('   na "Niet mijn rit": concepten',len(await pg.evaluate(KV,'drafts')))
+        check(len(await pg.evaluate(KV,'drafts'))==1,'Niet mijn rit verwijdert het concept')
         # 6. zelfde bestand opnieuw
         await pg.set_input_files('#logFile',str(OUT/'ritlog.txt')); await pg.wait_for_timeout(600)
         print('6. opnieuw inlezen:',await pg.inner_text('#tmsg'),'| concepten',len(await pg.evaluate(KV,'drafts')))
+        check('Geen nieuwe ritten' in await pg.inner_text('#tmsg') and len(await pg.evaluate(KV,'drafts'))==1,'zelfde bestand niet dubbel ingelezen')
         # 7. overzicht
         await pg.click('.tabbar [data-tab=overzicht]'); await pg.wait_for_timeout(300)
         print('7. controle:',[l for l in (await pg.inner_text('#ov')).split('\n') if 'ritlog' in l])
@@ -106,6 +113,7 @@ async def main():
         await pg.click('.seg[data-seg=straal] [data-v="200"]'); await pg.click('#sdone'); await pg.wait_for_timeout(400)
         await pg.click('.tabbar [data-tab=ritten]'); await pg.wait_for_timeout(300)
         print('   laatste concept nu naar:',re.findall(r'naar [^\n]+',await pg.inner_text('#drafts')))
+        check('naar Klant' in await pg.inner_text('#drafts'),'grotere straal herkent Klant')
         await pg.click('.tabbar [data-tab=inst]'); await pg.wait_for_timeout(200)
         await pg.click('.steps summary'); await pg.wait_for_timeout(200)
         el=await pg.query_selector('.steps'); await el.scroll_into_view_if_needed(); await pg.screenshot(path=str(OUT/'s9_inst.png'))
@@ -114,21 +122,27 @@ async def main():
         async with pg.expect_download() as dl: await pg.click('#backupBox [data-act=backup]')
         d=await dl.value; data=json.load(open(await d.path()))
         print('9. back-up: versie',data['versie'],'| concepten',len(data['drafts']),'| ritlogTot',data['ritlogTot'],'| rit met log',sum(1 for x in data['rides'] if x.get('log')))
+        check(len(data['drafts'])==1 and data['ritlogTot'] and sum(1 for x in data['rides'] if x.get('log'))==2,'back-up bevat concepten, ritlogTot en ritten met log')
         # 10. datum niet als ISO: Nederlandse en Engelse notatie van Opdrachten
         open(str(OUT/'ritlog2.txt'),'w').write(LOGTXT+LOGLOC)
         n0=len(await pg.evaluate(KV,'drafts'))
         await pg.set_input_files('#logFile',str(OUT/'ritlog2.txt')); await pg.wait_for_timeout(600)
         new=[d['start'] for d in await pg.evaluate(KV,'drafts') if d['start']>='2026-12-12']
         print('10. gelokaliseerd:',await pg.inner_text('#tmsg'),'| nieuw',len(await pg.evaluate(KV,'drafts'))-n0,'| starts',sorted(new))
+        check(len(new)==2,'Nederlandse en Engelse datum ingelezen, 31 februari overgeslagen')
         # 11. Siri: optioneel vijfde veld prive/zakelijk
         open(str(OUT/'ritlog3.txt'),'w').write(LOGTXT+LOGLOC+LOGSIRI)
         await pg.set_input_files('#logFile',str(OUT/'ritlog3.txt')); await pg.wait_for_timeout(600)
         ds=sorted([(d['start'][:16],d.get('karakter')) for d in await pg.evaluate(KV,'drafts') if d['start']>='2026-12-14'])
         print('11. Siri:',await pg.inner_text('#tmsg'),'| concepten',ds,'| lijst privé:',(await pg.inner_text('#drafts')).count('privé'))
+        check(ds==[('2026-12-14T07:00','prive'),('2026-12-15T07:00','prive'),('2026-12-16T07:00',None)],'vijfde veld privé gelezen, onzin genegeerd')
         kv=await pg.evaluate(KV,'drafts'); pid=[d['id'] for d in kv if d.get('karakter')=='prive'][0]
         await pg.click(f'#drafts [data-draft="{pid}"]'); await pg.wait_for_timeout(400)
         print('    blad: soort =',await pg.eval_on_selector('.seg[data-seg=karakter] .on','e=>e.dataset.v'))
+        check(await pg.eval_on_selector('.seg[data-seg=karakter] .on','e=>e.dataset.v')=='prive','privéconcept opent als privé')
         await pg.click('#sclose'); await pg.wait_for_timeout(450)
         print('NETWERK hosts:',hosts,'| CSP:',csp,'| fouten:',errs)
+        check(hosts=={'localhost:8765'} and not csp and not errs,'alleen localhost, geen CSP-meldingen, geen fouten')
         await b.close()
 asyncio.run(main())
+finish()

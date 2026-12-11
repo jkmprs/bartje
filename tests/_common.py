@@ -34,3 +34,15 @@ async def wait_text(pg,sel,pattern,timeout=120):
         except Exception: pass
         await asyncio.sleep(0.3)
     raise TimeoutError(sel+' '+pattern)
+
+# Controles: elke test print wat hij ziet, en check() legt vast wat er moet uitkomen.
+# finish() aan het eind geeft exitcode 1 als er een controle faalde, zodat run_all.py en GitHub Actions het zien.
+FAILS=[]
+def check(cond,label):
+    print(('   ok    ' if cond else '   FOUT  ')+label)
+    if not cond: FAILS.append(label)
+    return cond
+def finish(name=None):
+    name=name or Path(sys.argv[0]).name
+    if FAILS: print(f'\n{name}: {len(FAILS)} controle(s) mislukt:'); [print('  -',f) for f in FAILS]; sys.exit(1)
+    print(f'\n{name}: alle controles geslaagd')

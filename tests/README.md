@@ -5,8 +5,11 @@ Browsertests met [Playwright](https://playwright.dev/python/). Ze starten zelf e
 ```
 pip install playwright pillow
 python -m playwright install chromium
-python tests/test_privacy.py
+python tests/test_privacy.py      # één test
+python tests/run_all.py           # alle tests
 ```
+
+Elke test print wat hij ziet en controleert de uitkomst met `check()` uit `_common.py`. Faalt er een controle, dan eindigt de test met exitcode 1. Bij elke push naar `main` draaien alle tests op GitHub Actions (`.github/workflows/tests.yml`).
 
 Een eigen Chrome gebruiken kan met `CHROME=/pad/naar/chrome`. Een andere poort met `PORT=...`.
 

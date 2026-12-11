@@ -23,7 +23,8 @@ Bartje is een rittenregistratie als web-app voor de iPhone (Zet op beginscherm),
 
 ## Werkwijze
 
-- Draai na een wijziging minstens `python tests/test_privacy.py` en de test die bij het onderdeel hoort. De privacytest moet eindigen met alleen `localhost` als host en geen CSP-meldingen.
+- Draai na een wijziging minstens `python tests/test_privacy.py` en de test die bij het onderdeel hoort, of alles met `python tests/run_all.py`. Nieuw gedrag krijgt een `check()` in een test; een test zonder controles telt niet.
+- Na een push draaien alle tests op GitHub Actions. Kijk met `gh run list -R jkmprs/bartje -L 1` of ze slagen.
 - `wait_for_function` werkt niet in tests (CSP verbiedt eval); gebruik `wait_text` uit `tests/_common.py`.
 - Open werk staat in de GitHub-issues van deze repo. Verwijs in een commit naar het issue (`Closes #3`).
 - Na een push: controleer dat de live site de nieuwe `sw.js` heeft (`curl -s https://jkmprs.github.io/bartje/sw.js | grep CACHE`).
