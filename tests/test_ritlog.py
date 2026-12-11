@@ -35,6 +35,15 @@ start;Dec 13, 2026 at 5:00 PM;52,0916;5,1200
 stop;13 Dec 2026 at 17:40;52,3702;4,8901
 start;31 feb 2026 om 10:00;52,37;4,89
 """
+LOGSIRI="""start;2026-12-14T08:00:00+01:00;52,3715;4,8900;prive
+stop;2026-12-14T08:30:00+01:00;52,2000;5,0000
+start;2026-12-14T08:33:00+01:00;52,2000;5,0000
+stop;2026-12-14T09:00:00+01:00;52,1512;5,3000
+start;2026-12-15T08:00:00+01:00;52,3715;4,8900;Privé
+stop;2026-12-15T09:00:00+01:00;52,1512;5,3000;zakelijk
+start;2026-12-16T08:00:00+01:00;52,3715;4,8900;onzin
+stop;2026-12-16T09:00:00+01:00;52,1512;5,3000
+"""
 KV="k=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result)}})"
 RIDES="()=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('rides').objectStore('rides').getAll();t.onsuccess=()=>r(t.result)}})"
 async def main():
@@ -111,6 +120,15 @@ async def main():
         await pg.set_input_files('#logFile',str(OUT/'ritlog2.txt')); await pg.wait_for_timeout(600)
         new=[d['start'] for d in await pg.evaluate(KV,'drafts') if d['start']>='2026-12-12']
         print('10. gelokaliseerd:',await pg.inner_text('#tmsg'),'| nieuw',len(await pg.evaluate(KV,'drafts'))-n0,'| starts',sorted(new))
+        # 11. Siri: optioneel vijfde veld prive/zakelijk
+        open(str(OUT/'ritlog3.txt'),'w').write(LOGTXT+LOGLOC+LOGSIRI)
+        await pg.set_input_files('#logFile',str(OUT/'ritlog3.txt')); await pg.wait_for_timeout(600)
+        ds=sorted([(d['start'][:16],d.get('karakter')) for d in await pg.evaluate(KV,'drafts') if d['start']>='2026-12-14'])
+        print('11. Siri:',await pg.inner_text('#tmsg'),'| concepten',ds,'| lijst privé:',(await pg.inner_text('#drafts')).count('privé'))
+        kv=await pg.evaluate(KV,'drafts'); pid=[d['id'] for d in kv if d.get('karakter')=='prive'][0]
+        await pg.click(f'#drafts [data-draft="{pid}"]'); await pg.wait_for_timeout(400)
+        print('    blad: soort =',await pg.eval_on_selector('.seg[data-seg=karakter] .on','e=>e.dataset.v'))
+        await pg.click('#sclose'); await pg.wait_for_timeout(450)
         print('NETWERK hosts:',hosts,'| CSP:',csp,'| fouten:',errs)
         await b.close()
 asyncio.run(main())

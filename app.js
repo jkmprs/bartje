@@ -170,7 +170,7 @@ function renderRitten(){
     const meta=[`rit ${r.nr}`,r.start&&r.eindtijd?`${hhmm(r.start)}–${hhmm(r.eindtijd)}`:'',r.km==null?'':`${fmt(r.begin)} → ${fmt(r.eind)}`,r.route?'afwijkende route':'',r.omrij?`${r.omrij} km omrijden`:''].filter(Boolean).join(' · ');
     const tag=r.km==null?'<span class="tag o">Onderweg</span>':pr?'<span class="tag p">Privé</span>':r.bron==='foto'?'<span class="tag f">Foto</span>':'';
     return`<button class="cell ride" type="button" data-ride="${esc(r.id)}"><span class="day"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b></span><span class="route">${route}<div class="meta">${meta}</div></span><span class="km num">${r.km==null?'':fmt(r.km)+' km'}<br>${tag}</span>${CHEV}</button>`+
-      (r.gap?`<div class="cell gapcell">${r.gap>0?fmt(r.gap)+' km tussen deze en de vorige rit is niet geregistreerd.':'Beginstand ligt '+fmt(-r.gap)+' km onder de vorige eindstand.'}</div>`:'')}).join('')+'</div>'}).join('')+
+      (r.gap?`<div class="cell gapcell">${r.gap>0?fmt(r.gap)+' km tussen deze en de vorige rit is niet geregistreerd. <button type="button" class="chip" data-gap="'+esc(r.id)+'">Gat opvullen</button>':'Beginstand ligt '+fmt(-r.gap)+' km onder de vorige eindstand.'}</div>`:'')}).join('')+'</div>'}).join('')+
     (all.length>limit?`<div style="padding:16px"><button class="btn-big gray" type="button" data-act="more">Toon oudere ritten</button></div>`:'');
 }
 
@@ -272,8 +272,8 @@ function openSheet(mode,r){
     ${extras(o)}`;
   }else if(mode==='new'||mode==='edit'){
     title=mode==='new'?'Rit invoeren':(r.eind==null?'Open rit':'Rit wijzigen');
-    const x=mode==='new'?{datum:today(),karakter:'zakelijk',begin:last?last.eind:null,van:last?last.naar:''}:r;
-    h=`${seg('karakter',x.karakter||'zakelijk',[['zakelijk','Zakelijk'],['prive','Privé']])}
+    const x=mode==='new'?{datum:today(),karakter:'zakelijk',begin:last?last.eind:null,van:last?last.naar:'',...(r||{})}:r;
+    h=`${seg('karakter',x.karakter??'zakelijk',[['zakelijk','Zakelijk'],['prive','Privé']])}
     <div class="kmlive"><div class="odo num" id="kmLive">0</div><span>km gereden</span></div>
     <div class="group"><label class="cell"><span>Datum</span><input type="date" name="datum" value="${esc(x.datum||today())}"></label>${numCell('begin','Beginstand',x.begin,'0')}${numCell('eind','Eindstand',x.eind,mode==='edit'&&x.eind==null?'Nog onderweg':'0')}</div><div class="chips" id="sugBox"></div>
     <div class="hdr">Adressen</div><div class="group">${addrCell('van','Beginadres',x.van,'Straat 1, 1234 AB Plaats')}${addrCell('naar','Eindadres',x.naar,'Bezocht zakelijk adres')}</div>${chipsFor('naar')}
@@ -284,7 +284,7 @@ function openSheet(mode,r){
     if(d.vlat!=null)sheet.coords.van={lat:d.vlat,lon:d.vlon};if(d.nlat!=null)sheet.coords.naar={lat:d.nlat,lon:d.nlon};
     const fav=favByAddr(d.naar)||favByAddr(d.van);
     h=`<p class="summary">Vastgelegd door je auto: ${esc(longTime(t))} tot ${esc(hhmm(d.eindtijd))}</p>
-    ${seg('karakter',fav&&fav.karakter||'zakelijk',[['zakelijk','Zakelijk'],['prive','Privé']])}
+    ${seg('karakter',d.karakter||fav&&fav.karakter||'zakelijk',[['zakelijk','Zakelijk'],['prive','Privé']])}
     <div class="kmlive"><div class="odo num" id="kmLive">0</div><span>km gereden</span></div>
     <div class="group"><label class="cell"><span>Datum</span><input type="date" name="datum" value="${esc(ymd(t))}"></label>${numCell('begin','Beginstand',p?p.eind:null,'0')}${numCell('eind','Eindstand',null,'Stand bij aankomst')}</div>
     <div class="chips" id="sugBox"></div><div class="chips"><button type="button" class="chip" data-act="draftphoto">${CAM.replace('<svg ','<svg width="16" height="16" ')}Eindstand uit foto</button></div>
@@ -311,6 +311,12 @@ async function fillOnline(sh){
   for(const k of['van','naar']){const c=sh.coords[k];const el=$('#sf')?.elements[k];if(!c||!el||el.value)continue;
     el.placeholder='Adres online opzoeken…';const a=await lookupAddr(c.lat,c.lon);if(sheet!==sh)return;
     el.placeholder='Nieuwe plek: typ het adres';if(a&&!el.value){el.value=a;el.dispatchEvent(new Event('input',{bubbles:true}))}}}
+// Gat in de kilometerstand: stel de gemiste rit voor tussen de vorige rit en deze. Jij vult adressen en soort aan.
+function fillGap(id){
+  const all=sorted();const i=all.findIndex(r=>r.id===id);const r=all[i],p=all[i-1];
+  if(!r||!p||p.eind==null||r.begin==null||r.begin<=p.eind)return;
+  openSheet('new',{datum:p.datum,begin:p.eind,eind:r.begin,van:p.naar||'',naar:r.van||'',karakter:''});
+  toast('Vul de adressen en de soort van de gemiste rit in')}
 function closeSheet(){const sc=$('#scrim'),sh=$('#sheet');sc.classList.remove('show');sh.classList.remove('show');document.body.style.overflow='';sheet=null;setTimeout(()=>{if(!sheet){sc.hidden=true;sh.hidden=true}},380)}
 function val(n){const el=$('#sf').elements[n];return el&&el.value!=null?el.value.trim():''}
 function updLive(){
@@ -331,6 +337,7 @@ async function learnFromSheet(){for(const[k,c]of Object.entries(sheet.coords||{}
 function checkRide(r,{allowOpen}={}){
   if(!r.datum)return'Vul de datum in.';
   if(r.begin==null)return'Vul de beginstand in.';
+  if(r.karakter!=='zakelijk'&&r.karakter!=='prive')return'Kies zakelijk of privé.';
   if(r.eind==null&&!allowOpen)return'Vul de eindstand in.';
   if(r.eind!=null&&r.eind<=r.begin)return'De eindstand moet hoger zijn dan de beginstand.';
   if(r.karakter==='zakelijk'&&!r.van)return'Vul het beginadres in. Dat is verplicht bij een zakelijke rit.';
@@ -539,6 +546,7 @@ async function submitBatch(){
 /* ---------- ritlog uit Opdrachten (CarPlay / Bluetooth van de auto) ---------- */
 // Twee automatiseringen in de app Opdrachten schrijven bij verbinden en loskoppelen van één bepaalde auto
 // een regel in een tekstbestand in iCloud Drive:  start;2026-12-10T08:12:03+01:00;52,3702;4,8952
+// Optioneel een vijfde veld, bijvoorbeeld uit een Siri-opdracht "Privérit":     start;…;52,37;4,89;prive
 // Bartje leest dat bestand alleen als jij het kiest. Er gaat niets naar buiten. Uit de regels maakt de app
 // conceptritten die je eerst controleert: een rit komt pas in de registratie als jij hem bevestigt.
 const MERGE_GAP=5*60e3; // korter stilstaan dan dit (tanken, iemand afzetten) blijft één rit
@@ -567,7 +575,8 @@ function parseLog(text){
     const k=norm(p[0]);const type=/^(start|vertrek|verbonden|connect)/.test(k)?'start':/^(stop|aankomst|losgekoppeld|verbroken|disconnect)/.test(k)?'stop':null;
     const t=type&&parseWhen(p[1]);if(!t)continue;
     const lat=coord(p[2],90),lon=coord(p[3],180);const ok=lat!=null&&lon!=null&&!(lat===0&&lon===0);
-    ev.push({type,t,lat:ok?lat:null,lon:ok?lon:null})}
+    const kv=norm(p[4]).normalize('NFD').replace(/[\u0300-\u036f]/g,'');const kar=/^priv/.test(kv)?'prive':/^zak/.test(kv)?'zakelijk':'';
+    ev.push({type,t,lat:ok?lat:null,lon:ok?lon:null,kar})}
   return ev.sort((a,b)=>a.t-b.t)}
 function tripsFrom(ev){
   const out=[];let cur=null;
@@ -575,7 +584,7 @@ function tripsFrom(ev){
     if(e.type==='start'){if(!cur||e.t-cur.a.t>30*60e3)cur={a:e}}  // dubbele start kort na elkaar: de eerste telt
     else if(cur){cur.b=e;out.push(cur);cur=null}}                     // stop zonder start: overslaan
   const merged=[];
-  for(const x of out){const p=merged[merged.length-1];if(p&&x.a.t-p.b.t<MERGE_GAP)p.b=x.b;else merged.push({...x})}
+  for(const x of out){const p=merged[merged.length-1];if(p&&x.a.t-p.b.t<MERGE_GAP){p.b=x.b;p.kar=p.kar||x.kar}else merged.push({...x,kar:x.a.kar||x.b.kar})}
   // Even de auto aanzetten op de oprit is geen rit.
   return merged.filter(x=>!(x.b.t-x.a.t<3*60e3&&(x.a.lat==null||x.b.lat==null||dist(x.a.lat,x.a.lon,x.b.lat,x.b.lon)<300)))}
 async function importLog(file){
@@ -590,7 +599,7 @@ async function importLog(file){
     const r5=v=>v==null?null:+v.toFixed(5);
     return{id:newId(),log:x.a.t.toISOString(),start:x.a.t.toISOString(),eindtijd:x.b.t.toISOString(),van:va.adres,naar:na.adres,
       vlat:r5(x.a.lat),vlon:r5(x.a.lon),nlat:r5(x.b.lat),nlon:r5(x.b.lon),
-      hemels:x.a.lat!=null&&x.b.lat!=null?Math.round(dist(x.a.lat,x.a.lon,x.b.lat,x.b.lon)/100)/10:null}});
+      hemels:x.a.lat!=null&&x.b.lat!=null?Math.round(dist(x.a.lat,x.a.lon,x.b.lat,x.b.lon)/100)/10:null,...(x.kar?{karakter:x.kar}:{})}});
   S.meta.ritlogTot=new Date(Math.max(upto,...trips.map(x=>+x.b.t))).toISOString();S.meta.ritlogGelezen=new Date().toISOString();await DB.set('meta',S.meta);
   if(fresh.length)await setKV('drafts',[...S.drafts,...fresh].sort((a,b)=>a.start<b.start?-1:1).slice(-300));
   render();showTab('ritten');
@@ -610,7 +619,7 @@ function renderDrafts(){
   const el=$('#drafts');if(!el)return;const ds=draftsSorted();
   if(!ds.length){el.innerHTML='';return}
   el.innerHTML=`<div class="hdr">Te controleren <span style="color:var(--sec);font-weight:400">· ${ds.length} uit de ritlog</span></div><div class="group">`+ds.slice(0,30).map(d0=>{const t=new Date(d0.start);const d={...d0,...draftAddr(d0)};
-    return`<button class="cell ride" type="button" data-draft="${esc(d.id)}"><span class="day"><small>${WD[t.getDay()]}</small><b>${t.getDate()}</b></span><span class="route">${esc(d.van?placeName(d.van):'Onbekende plek')}<div class="to">naar ${esc(d.naar?placeName(d.naar):'onbekende plek')}</div><div class="meta">${hhmm(d.start)}–${hhmm(d.eindtijd)}</div></span><span class="km num">${(e=>e?'± '+fmt(e.eind)+' km':'')(draftEstimate(d,0))}<br><span class="tag o">Controleren</span></span>${CHEV}</button>`}).join('')+
+    return`<button class="cell ride" type="button" data-draft="${esc(d.id)}"><span class="day"><small>${WD[t.getDay()]}</small><b>${t.getDate()}</b></span><span class="route">${esc(d.van?placeName(d.van):'Onbekende plek')}<div class="to">naar ${esc(d.naar?placeName(d.naar):'onbekende plek')}</div><div class="meta">${hhmm(d.start)}–${hhmm(d.eindtijd)}${d.karakter==='prive'?' · privé':''}</div></span><span class="km num">${(e=>e?'± '+fmt(e.eind)+' km':'')(draftEstimate(d,0))}<br><span class="tag o">Controleren</span></span>${CHEV}</button>`}).join('')+
     `</div><p class="ftr">Controleer op volgorde, van oud naar nieuw: de eindstand van de ene rit is de beginstand van de volgende.</p>`}
 async function removeDraft(id){await setKV('drafts',S.drafts.filter(d=>d.id!==id));render()}
 async function draftPhoto(file){
@@ -674,7 +683,7 @@ function cleanRide(r){
 
 function cleanDraft(d){
   if(!d||!isIso(d.start)||!isIso(d.eindtijd))return null;const c=(v,m)=>{const n=num(v);return n!=null&&Math.abs(n)<=m?n:null};
-  return{id:txt(d.id,40)||newId(),log:isIso(d.log)?d.log:d.start,start:d.start,eindtijd:d.eindtijd,van:txt(d.van,200),naar:txt(d.naar,200),vlat:c(d.vlat,90),vlon:c(d.vlon,180),nlat:c(d.nlat,90),nlon:c(d.nlon,180),hemels:c(d.hemels,2000)}}
+  return{id:txt(d.id,40)||newId(),log:isIso(d.log)?d.log:d.start,start:d.start,eindtijd:d.eindtijd,van:txt(d.van,200),naar:txt(d.naar,200),vlat:c(d.vlat,90),vlon:c(d.vlon,180),nlat:c(d.nlat,90),nlon:c(d.nlon,180),hemels:c(d.hemels,2000),...(['zakelijk','prive'].includes(d.karakter)?{karakter:d.karakter}:{})}}
 
 /* ---------- melding en vraag ---------- */
 let tt;function toast(t){$('#tmsg').textContent=t;const el=$('#toast');el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2300)}
@@ -719,6 +728,7 @@ document.addEventListener('click',async e=>{
     updLive();return}
   const ht=e.target.closest('[data-hidetip]');if(ht){e.preventDefault();setTip(ht.dataset.hidetip,true);return}
   const stp=e.target.closest('[data-showtip]');if(stp){setTip(stp.dataset.showtip||null,false);return}
+  const gp=e.target.closest('[data-gap]');if(gp){fillGap(gp.dataset.gap);return}
   const lc=e.target.closest('[data-loc]');if(lc){locate(lc.dataset.loc);return}
   const su=e.target.closest('[data-sug]');if(su){$('#sf').elements.eind.value=fmt(+su.dataset.sug);updLive();return}
   const cd=e.target.closest('[data-cand]');if(cd){const old=toInt($('#readIn').value);$('#readIn').value=fmt(+cd.dataset.cand);if(old!=null){cd.dataset.cand=old;cd.textContent=fmt(old)}else cd.remove();updPhoto();return}

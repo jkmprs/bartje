@@ -126,6 +126,7 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
 .tag.o{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
 .tag.f{background:color-mix(in srgb,var(--indigo) 16%,transparent);color:var(--indigo)}
 .gapcell{font-size:13px;color:var(--red);padding:8px 20px 10px 74px;min-height:0}
+.gapcell .chip{flex:none;margin-left:8px;height:32px;background:color-mix(in srgb,var(--tint) 14%,transparent);color:var(--tint);font-weight:600}
 .empty{color:var(--sec);text-align:center;padding:40px 24px;font-size:15px}
 </style>
 <main class="view" id="v-ritten">
@@ -202,6 +203,16 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
       <span class="lbl">Een regel ziet er zo uit: <code>start;2026-12-10T08:12:03+01:00;52,37;4,89</code>. Verplaats of hernoem het bestand niet: de automatiseringen schrijven naar dat vaste pad. Back-ups mogen in dezelfde map. Werkt je auto alleen met een kabel en niet met Bluetooth? Kies dan bij stap 2 CarPlay. Die herkent geen bepaalde auto, dus verwijder ritten in een andere auto met "Niet mijn rit".</span>
     </details>
     <button class="cell tint" type="button" data-tip="auto-opdrachten" data-hidetip="auto-opdrachten">Dit heb ik al gedaan</button>
+    <details class="cell stack steps" data-tip="auto-siri" data-tip-title="Met Siri een rit vastleggen"><summary>Met Siri, optioneel</summary>
+      <ol>
+        <li>Maak in Opdrachten een gewone opdracht (geen automatisering) met dezelfde drie acties als hierboven, met <code>start;</code>. Noem hem "Rit begint".</li>
+        <li>Maak er een met <code>stop;</code> en noem hem "Rit klaar". Handig als de automatisering een keer niet afging.</li>
+        <li>Voor een privérit: kopieer "Rit begint", zet aan het eind van de tekst nog <code>;prive</code> en noem hem "Privérit". De rit staat dan als privé klaar om te controleren. Met <code>;zakelijk</code> kan het ook andersom.</li>
+        <li>Zeg daarna "Hé Siri, privérit". In de auto werkt dat ook via CarPlay of de knop op het stuur.</li>
+      </ol>
+      <span class="lbl">Een regel ziet er dan zo uit: <code>start;2026-12-10T08:12:03+01:00;52,37;4,89;prive</code>.</span>
+      <button type="button" class="tiphide" data-hidetip="auto-siri">Begrepen, verberg</button>
+    </details>
     <div class="cell"><span class="grow">Laatst ingelezen</span><span class="val" id="logVal">Nog niet</span></div>
     <button class="cell tint" type="button" data-act="log">Ritlog inlezen</button>
   </div>
@@ -222,7 +233,7 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
   <div class="hdr">Uitleg en tips</div>
   <div class="group" id="tipBox"></div>
   <p class="ftr">Een tip die je hebt verborgen, vind je hier altijd terug.</p>
-  <p class="ftr" id="ver">Bartje 2.8.0</p>
+  <p class="ftr" id="ver">Bartje 2.9.0</p>
 </main>
 
 <style>

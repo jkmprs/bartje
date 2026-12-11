@@ -52,6 +52,7 @@ Je burgerservicenummer vraagt en bewaart de app niet. Dat vul je zelf in op de e
 - **Rit starten:** controleer de kilometerstand en het beginadres, kies zakelijk of privé, tik op **Start rit**.
 - **Rit afronden:** vul de eindstand en het eindadres in. Heb je dezelfde route al eens gereden, dan stelt de app de eindstand voor.
 - **Achteraf invoeren:** voor een rit die je vergeten bent. Tik op een rit in de lijst om hem te wijzigen of te verwijderen.
+- **Gat in de kilometerstand?** Sluit een rit niet aan op de vorige, dan staat er in de lijst een rode melding met **Gat opvullen**. De app stelt de gemiste rit voor met de juiste begin- en eindstand, de datum van de vorige rit en de adressen ertussen. Jij kiest zakelijk of privé en past aan wat niet klopt.
 
 **Met een foto van het dashboard** (cameraknop rechtsonder)
 - **Foto maken:** snel, voor als je bij de auto staat. De app leest de stand en vergelijkt je locatie van dat moment met plekken die hij kent. Is de plek nieuw, dan typ je het adres één keer; daarna herkent de app hem zelf. Heb je geen rit open, dan start hij er een; heb je wel een rit open, dan rondt hij die af. Deze foto wordt niet in je fotobibliotheek bewaard.
@@ -77,6 +78,8 @@ Daarna, wanneer je wilt: **cameraknop → Ritlog inlezen** (of **Instellingen �
 - Werk van oud naar nieuw. Een rit die niet van jou is, verwijder je met **Niet mijn rit**.
 - Korter dan 5 minuten stilstaan, zoals tanken, blijft één rit. De auto even aanzetten zonder te rijden, telt niet.
 - Elke rit wordt maar één keer ingelezen. Je kunt het bestand dus gewoon laten groeien, of het af en toe weggooien; Opdrachten maakt het dan opnieuw aan. Verplaats of hernoem het niet, want de automatiseringen schrijven naar dat vaste pad. Back-ups mogen in dezelfde map.
+
+**Met Siri (optioneel).** Maak in Opdrachten ook gewone opdrachten met dezelfde acties: "Rit begint" (`start;`), "Rit klaar" (`stop;`) en "Privérit": dezelfde als "Rit begint" met `;prive` aan het eind van de tekst. Zeg dan "Hé Siri, privérit", ook in de auto via CarPlay. De rit staat dan als privé klaar om te controleren. Een regel ziet er dan zo uit: `start;2026-12-10T08:12:03+01:00;52,37;4,89;prive`. Met `;zakelijk` kan het ook.
 
 Verbindt je iPhone alleen met een kabel met CarPlay, zonder Bluetooth, gebruik dan de trigger **CarPlay**. Die kan geen bepaalde auto kiezen, dus ritten in een andere auto verwijder je met **Niet mijn rit**.
 
