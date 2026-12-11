@@ -15,7 +15,7 @@ window.RitOCR = (() => {
         workerBlobURL: false,
         logger: m => progressCb && progressCb(m)
       }).then(async w => {
-        await w.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '0123456789.,kmKMODOTRIPAB ' });
+        await w.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '0123456789.,kmKMiIODOTRIPAB ' });
         return w;
       }).catch(e => { workerP = null; throw e; });
     }
@@ -64,35 +64,69 @@ window.RitOCR = (() => {
     return mean < 110 ? [mk(true), mk(false)] : [mk(false), mk(true)];
   }
 
+  // Lichte vervaging: puntjesletters van een display vloeien samen tot gewone cijfers.
+  // Verkleinen en weer vergroten werkt in elke browser (ctx.filter niet in oudere Safari).
+  function soften(c) {
+    const s = document.createElement('canvas'); s.width = Math.max(1, c.width / 3 | 0); s.height = Math.max(1, c.height / 3 | 0);
+    const sg = s.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(c, 0, 0, s.width, s.height);
+    const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+    const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(s, 0, 0, o.width, o.height);
+    return o;
+  }
+
   /* ---------- getallen vinden en wegen ---------- */
   function wordsOf(data) {
     const out = [];
     for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
-      const words = (l.words || []).map(w => ({ t: w.text, c: w.confidence, h: w.bbox ? w.bbox.y1 - w.bbox.y0 : 0 }));
+      const words = (l.words || []).map(w => ({ t: w.text, c: w.confidence, h: w.bbox ? w.bbox.y1 - w.bbox.y0 : 0, b: w.bbox || null }));
       out.push({ text: l.text || words.map(w => w.t).join(' '), words });
     }
     if (!out.length && data.text) data.text.split('\n').forEach(t => out.push({ text: t, words: [] }));
     return out;
   }
+  // Een O tussen of naast cijfers is bijna altijd een 0 (segmentcijfers, 984OM).
+  const zeroO = t => t.replace(/(\d)[Oo]/g, '$10').replace(/(\d)[Oo]/g, '$10').replace(/[Oo](\d)/g, '0$1');
+  // Twee woorden horen bij één getal (55 055) als ze even hoog zijn en dicht bij elkaar staan;
+  // schaalgetallen van de snelheidsmeter (120 140) staan verder uit elkaar.
+  function adjacent(l, raw) {
+    const parts = raw.split(/\s+/);
+    const ws = l.words.filter(w => w.b && /\d/.test(w.t));
+    for (let i = 0; i + 1 < ws.length; i++) {
+      const a = ws[i], b = ws[i + 1];
+      if (zeroO(a.t).replace(/\D/g, '').endsWith(parts[0]) && zeroO(b.t).replace(/\D/g, '').startsWith(parts[1])) {
+        const h = Math.max(a.h, b.h, 1);
+        return Math.abs(a.h - b.h) < 0.35 * h && b.b.x0 - a.b.x1 < 0.9 * h;
+      }
+    }
+    return true; // geen posities bekend: zoals vroeger
+  }
   function candidates(lines, expected) {
     const found = new Map();
     const maxH = Math.max(1, ...lines.flatMap(l => l.words.map(w => w.h)));
     for (const l of lines) {
-      const text = l.text.replace(/\s+/g, ' ');
+      const orig = l.text.replace(/\s+/g, ' ');
+      const text = zeroO(orig);
       const re = /\d{1,3}(?:[.,\s]\d{3})+(?![.,]?\d)|\d{4,7}(?![.,]\d)/g;
       let m;
       while ((m = re.exec(text))) {
         const raw = m[0];
-        const digits = raw.replace(/[^\d]/g, '');
-        if (digits.length < 3 || digits.length > 7 || digits[0] === '0') continue;
+        if (/\s/.test(raw) && !adjacent(l, raw)) { re.lastIndex = m.index + raw.search(/\s/) + 1; continue; }
+        let digits = raw.replace(/[^\d]/g, '');
+        // Digitale tellers vullen aan met nullen (014953): die tellen niet mee.
+        const shown = digits.length;
+        if (digits[0] === '0') { if (shown < 5) continue; digits = digits.replace(/^0+/, ''); }
+        if (digits.length < 3 || shown > 7) continue;
         const n = parseInt(digits, 10);
-        const word = l.words.find(w => w.t.replace(/[^\d]/g, '').includes(digits.slice(0, 3)));
+        const word = l.words.find(w => zeroO(w.t).replace(/[^\d]/g, '').includes(digits.slice(0, 3)));
         let s = (word ? word.c : 60) / 100;
-        if (digits.length >= 5 && digits.length <= 6) s += 0.35; else if (digits.length === 4 || digits.length === 7) s += 0.1; else s -= 0.4;
-        const around = text.slice(Math.max(0, m.index - 8), m.index + raw.length + 6).toUpperCase();
+        if (shown >= 5 && shown <= 6) s += 0.35; else if (shown === 4 || shown === 7) s += 0.1; else s -= 0.4;
+        const around = orig.slice(Math.max(0, m.index - 8), m.index + raw.length + 6).toUpperCase();
         if (/ODO/.test(around)) s += 0.5;
-        if (/KM/.test(around)) s += 0.25;
+        if (/KM|MI/.test(around)) s += 0.25;
         if (/TRIP/.test(around)) s -= 0.6;
+        // 120.140 of 180 200: twee schaalgetallen van de snelheidsmeter, geen stand
+        const g = raw.split(/[.,\s]/);
+        if (g.length === 2 && g.every(x => x.length <= 3 && +x <= 300 && +x % 10 === 0) && !/ODO|KM|MI/.test(around)) s -= 0.8;
         if (word && word.h) s += 0.25 * word.h / maxH;
         if (expected != null) {
           const d = n - expected;
@@ -104,19 +138,70 @@ window.RitOCR = (() => {
         if (!prev || prev.score < s) found.set(n, { value: n, score: s, conf: word ? Math.round(word.c) : null });
       }
     }
+    // Met een verwachte stand: zoek in lange cijferreeksen (717mpg064966, 407555 met tiendewiel) naar een stuk
+    // dat net boven de vorige stand ligt. Zo leest een mens de teller ook.
+    if (expected != null && expected >= 100) {
+      const len = String(expected).length;
+      for (const l of lines) for (const run of zeroO(l.text).match(/\d{5,}/g) || []) {
+        for (const L of [len, len + 1]) for (let i = 0; i + L <= run.length; i++) {
+          const n = parseInt(run.slice(i, i + L), 10), d = n - expected;
+          if (d < 0 || d > 3000 || found.has(n)) continue;
+          found.set(n, { value: n, score: 0.3 + 1.2 - d / 3000 * 0.4, conf: null });
+        }
+      }
+    }
     return [...found.values()].sort((a, b) => b.score - a.score);
   }
 
-  async function readCanvas(canvas, expected, onStep) {
+  let psm = '11';
+  async function recognize(w, canvas, mode) {
+    if (mode !== psm) { await w.setParameters({ tessedit_pageseg_mode: mode }); psm = mode; }
+    const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
+    return wordsOf(data);
+  }
+  // Lees een canvas. Met src (de foto op volle grootte) zoomt hij daarna in:
+  // eerst op plekken waar cijfers staan, dan zo nodig op vijf overlappende stukken van de foto.
+  async function readCanvas(canvas, expected, src) {
     const w = await getWorker();
-    const variants = prepare(canvas);
-    let best = [];
-    for (let i = 0; i < variants.length; i++) {
-      onStep && onStep(i);
-      const { data } = await w.recognize(variants[i], {}, { blocks: true, text: true });
-      const c = candidates(wordsOf(data), expected);
-      best = mergeCands(best, c);
-      if (best[0] && best[0].score > (expected != null ? 1.6 : 1.1)) break;
+    const good = expected != null ? 1.6 : 1.1;
+    const done = () => best[0] && best[0].score > good;
+    let best = [], spots = [];
+    for (const v of prepare(canvas)) {
+      const lines = await recognize(w, v, '11');
+      best = mergeCands(best, candidates(lines, expected));
+      for (const l of lines) for (const x of l.words) if (x.b && zeroO(x.t).replace(/\D/g, '').length >= 3) spots.push(x);
+      if (done()) break;
+    }
+    if (!src || done()) return best.slice(0, 5);
+    const k = src.width / canvas.width, until = Date.now() + 8000; // daarna kan de gebruiker zelf een kader tekenen
+    const zoom = async (crop, mode, bonus) => {
+      const [a, b] = prepare(toCanvas(src, 1800, crop));
+      for (const v of mode === '7' ? [a, soften(a), b] : [a]) {
+        if (Date.now() > until) return;
+        const c = candidates(await recognize(w, v, mode), expected).map(x => ({ ...x, score: x.score + bonus }));
+        best = mergeCands(best, c);
+        if (c[0] && c[0].score > good) break;
+      }
+    };
+    // 1. Inzoomen op de cijfers die al gezien zijn, met wat ruimte voor gemiste cijfers ernaast.
+    const seen = [];
+    spots.sort((a, b) => zeroO(b.t).replace(/\D/g, '').length - zeroO(a.t).replace(/\D/g, '').length || b.c - a.c);
+    for (const x of spots) {
+      if (seen.length >= 4) break;
+      const cx = (x.b.x0 + x.b.x1) / 2, cy = (x.b.y0 + x.b.y1) / 2;
+      if (seen.some(p => Math.abs(p.x - cx) < x.h * 2 && Math.abs(p.y - cy) < x.h)) continue;
+      seen.push({ x: cx, y: cy });
+      const pw = (x.b.x1 - x.b.x0) / 2 + Math.max(3 * x.h, x.b.x1 - x.b.x0), ph = x.h * 1.2;
+      const crop = { x: Math.max(0, cx - pw) * k, y: Math.max(0, cy - ph) * k, w: 2 * pw * k, h: 2 * ph * k };
+      crop.w = Math.min(crop.w, src.width - crop.x); crop.h = Math.min(crop.h, src.height - crop.y);
+      await zoom(crop, '7', 0.15);
+      if (done() || Date.now() > until) return best.slice(0, 5);
+    }
+    // 2. Niets zekers: lees de foto in stukken, zodat kleine schermpjes groot genoeg worden.
+    const W = src.width, H = src.height;
+    for (const [fx, fy] of [[0.2, 0.2], [0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]]) {
+      await zoom({ x: fx * W, y: fy * H, w: 0.6 * W, h: 0.6 * H }, '11', 0);
+      if (done() || Date.now() > until) break;
     }
     return best.slice(0, 5);
   }
@@ -192,7 +277,7 @@ window.RitOCR = (() => {
     const full = toCanvas(bmp, 1800);
     const thumb = toCanvas(bmp, 240).toDataURL('image/jpeg', 0.7);
     const preview = toCanvas(bmp, 1100).toDataURL('image/jpeg', 0.82);
-    const cands = await readCanvas(full, expected);
+    const cands = await readCanvas(full, expected, bmp);
     return { meta, cands, thumb, preview, size: { w: bmp.width, h: bmp.height }, bitmap: bmp };
   }
   // Opnieuw lezen binnen een door de gebruiker getekend kader (fracties 0..1 van de foto).

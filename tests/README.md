@@ -25,7 +25,9 @@ Een eigen Chrome gebruiken kan met `CHROME=/pad/naar/chrome`. Een andere poort m
 | `test_gat.py` | Gat in de kilometerstand opvullen: voorstel met standen, datum en adressen, soort verplicht kiezen, daarna sluit alles aan |
 | `test_pdf.py` | Export als PDF: geldige opbouw (xref, streamlengtes), meerdere pagina's met kopregel en paginanummers, accenten, haakjes, totalen, geen tekst buiten de pagina |
 | `test_tips.py` | Tips in Instellingen verbergen ("Dit heb ik al gedaan"), blijft verborgen na herladen, terugvinden en weer tonen onder Uitleg en tips |
+| `test_ocr.py` | Getallen kiezen uit de tekst van de fotoherkenning: voorloopnul (014953), O als 0, 55 055 als één getal maar schaalgetallen (120 140, 120.140) niet, met een verwachte stand de teller vinden in een lange cijferreeks of zonder tiendewiel, ODO boven TRIP |
 | `test_update.py` | Een nieuwe versie (`CACHE` hoger in `sw.js`) komt bij openen binnen, de open rit blijft staan |
+| `ocr_eval.py` | Meet de fotoherkenning op echte dashboardfoto's van Wikimedia Commons (lijst met juiste standen en licenties in `ocr_eval.json`). Haalt de foto's de eerste keer op naar `out/`, ze staan niet in de repo; daarom niet in `run_all.py` en CI |
 | `screenshots.py` | Maakt de afbeeldingen in `docs/` opnieuw |
 | `make_photos.py` | Maakt de nagemaakte dashboardfoto's in `photos/` (met verzonnen tijd en GPS) |
 
