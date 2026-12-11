@@ -108,6 +108,8 @@ button.cell:active{background:var(--fill)}
 .steps ol{margin:10px 0 8px;padding-left:22px;font-size:15px;line-height:1.4;color:var(--label)}
 .steps li{margin-bottom:8px}
 .steps .lbl{font-size:14px}
+.tiphide{align-self:flex-start;background:none;border:0;padding:6px 0 0;color:var(--tint);font:inherit;font-size:15px;cursor:pointer}
+[data-tip][hidden]{display:none!important}
 code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
 .banner b{display:block;font-size:16px;margin-bottom:2px}
 .banner button{border:0;background:none;color:var(--tint);padding:6px 0 0;font-size:15px;font-weight:600}
@@ -178,16 +180,16 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
   <input type="file" id="restoreFile" accept="application/json,.json" hidden>
   <div class="hdr">Dashboardfoto's</div>
   <div class="group">
-    <div class="cell stack"><span>Zo werkt het</span><span class="lbl" style="font-size:15px">Maak bij vertrek of aankomst een foto van het dashboard. De app leest de kilometerstand en herkent waar je bent aan je vaste adressen en aan plekken waar je eerder was. Een nieuwe plek typ je één keer zelf in.</span></div>
-    <div class="cell stack"><span>Tip: gebruik de Camera-app</span><span class="lbl" style="font-size:15px">Foto's die je met de gewone Camera-app maakt, staan met tijd en locatie in iCloud Foto's. Dat is een tweede vangnet: raak je de app-gegevens kwijt, dan bouwt "Kies uit Foto's" de ritten er opnieuw uit op. Een foto via "Foto maken" in deze app wordt niet bewaard.</span></div>
-    <div class="cell stack"><span>Locatie meesturen</span><span class="lbl" style="font-size:15px">Tik in de fotokiezer op "Opties" en zet Locatie aan, anders weet de app niet waar de foto is gemaakt.</span></div>
+    <div class="cell stack" data-tip="foto-uitleg" data-tip-title="Zo werken dashboardfoto's"><span>Zo werkt het</span><span class="lbl" style="font-size:15px">Maak bij vertrek of aankomst een foto van het dashboard. De app leest de kilometerstand en herkent waar je bent aan je vaste adressen en aan plekken waar je eerder was. Een nieuwe plek typ je één keer zelf in.</span><button type="button" class="tiphide" data-hidetip="foto-uitleg">Begrepen, verberg</button></div>
+    <div class="cell stack" data-tip="foto-camera" data-tip-title="Tip: gebruik de Camera-app"><span>Tip: gebruik de Camera-app</span><span class="lbl" style="font-size:15px">Foto's die je met de gewone Camera-app maakt, staan met tijd en locatie in iCloud Foto's. Dat is een tweede vangnet: raak je de app-gegevens kwijt, dan bouwt "Kies uit Foto's" de ritten er opnieuw uit op. Een foto via "Foto maken" in deze app wordt niet bewaard.</span><button type="button" class="tiphide" data-hidetip="foto-camera">Begrepen, verberg</button></div>
+    <div class="cell stack" data-tip="foto-locatie" data-tip-title="Locatie meesturen met een foto"><span>Locatie meesturen</span><span class="lbl" style="font-size:15px">Tik in de fotokiezer op "Opties" en zet Locatie aan, anders weet de app niet waar de foto is gemaakt.</span><button type="button" class="tiphide" data-hidetip="foto-locatie">Begrepen, verberg</button></div>
     <div class="cell"><span class="grow">Klaar voor offline gebruik</span><span class="val" id="offlineVal">Controleren…</span></div>
     <div class="cell"><span class="grow">Blijvende opslag</span><span class="val" id="persistVal">Controleren…</span></div>
   </div>
   <div class="hdr">Automatisch vastleggen met je auto</div>
   <div class="group">
-    <div class="cell stack"><span>Zo werkt het</span><span class="lbl" style="font-size:15px">Je iPhone schrijft bij instappen en uitstappen de tijd en de plek in een tekstbestand in iCloud Drive. Alleen in jouw auto, niet in een andere auto. Bartje maakt daar ritten van, met precies het vaste adres als je binnen de straal parkeert. Jij vult de kilometerstand aan en bevestigt.</span></div>
-    <details class="cell stack steps"><summary>Instellen in Opdrachten, eenmalig</summary>
+    <div class="cell stack" data-tip="auto-uitleg" data-tip-title="Zo werkt vastleggen met je auto"><span>Zo werkt het</span><span class="lbl" style="font-size:15px">Je iPhone schrijft bij instappen en uitstappen de tijd en de plek in een tekstbestand in iCloud Drive. Alleen in jouw auto, niet in een andere auto. Bartje maakt daar ritten van, met precies het vaste adres als je binnen de straal parkeert. Jij vult de kilometerstand aan en bevestigt.</span><button type="button" class="tiphide" data-hidetip="auto-uitleg">Begrepen, verberg</button></div>
+    <details class="cell stack steps" data-tip="auto-opdrachten" data-tip-title="Instellen in Opdrachten"><summary>Instellen in Opdrachten, eenmalig</summary>
       <ol>
         <li>Open de app Opdrachten, tik op Automatisering en dan op het plusteken.</li>
         <li>Kies Bluetooth. Tik bij Apparaat op Kies en vink alleen je eigen auto aan, kies "Verbonden" en tik op Volgende en dan op "Nieuwe lege automatisering". Zet daarna "Bevestig vóór uitvoeren" uit.</li>
@@ -199,6 +201,7 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
       </ol>
       <span class="lbl">Een regel ziet er zo uit: <code>start;2026-12-10T08:12:03+01:00;52,37;4,89</code>. Verplaats of hernoem het bestand niet: de automatiseringen schrijven naar dat vaste pad. Back-ups mogen in dezelfde map. Werkt je auto alleen met een kabel en niet met Bluetooth? Kies dan bij stap 2 CarPlay. Die herkent geen bepaalde auto, dus verwijder ritten in een andere auto met "Niet mijn rit".</span>
     </details>
+    <button class="cell tint" type="button" data-tip="auto-opdrachten" data-hidetip="auto-opdrachten">Dit heb ik al gedaan</button>
     <div class="cell"><span class="grow">Laatst ingelezen</span><span class="val" id="logVal">Nog niet</span></div>
     <button class="cell tint" type="button" data-act="log">Ritlog inlezen</button>
   </div>
@@ -216,7 +219,10 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
   </div>
   <p class="ftr">Standaard uit: dan herkent Bartje plekken alleen op deze iPhone en typ je een nieuw adres zelf. Zet je dit aan, dan stuurt de app bij een onbekende plek de locatie naar de Locatieserver van PDOK (Kadaster, de overheid) en vult het adres dat daar het dichtst bij ligt in. Alleen bij een plek die de app nog niet kent, en alleen in Nederland. Je controleert het adres zelf.</p>
   <p class="ftr">Gebruik je iCloud-back-ups, zet dan in de Instellingen van je iPhone "Geavanceerde gegevensbescherming" aan. Dan kan alleen jij je back-up in iCloud Drive lezen.</p>
-  <p class="ftr" id="ver">Bartje 2.7.0</p>
+  <div class="hdr">Uitleg en tips</div>
+  <div class="group" id="tipBox"></div>
+  <p class="ftr">Een tip die je hebt verborgen, vind je hier altijd terug.</p>
+  <p class="ftr" id="ver">Bartje 2.8.0</p>
 </main>
 
 <style>

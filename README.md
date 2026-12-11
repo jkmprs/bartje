@@ -69,6 +69,8 @@ Bartje kan zelf niet zien wanneer je in de auto stapt; een web-app mag niet op d
 
 Een regel ziet er dan zo uit: `start;2026-12-10T08:12:03+01:00;52,37;4,89`.
 
+Klaar met instellen? Tik op **Dit heb ik al gedaan**, dan verdwijnt de uitleg. Je vindt hem altijd terug onderaan Instellingen bij **Uitleg en tips**; dat geldt ook voor de andere tips.
+
 Daarna, wanneer je wilt: **cameraknop → Ritlog inlezen** (of **Instellingen → Ritlog inlezen**) en kies `ritlog.txt`. Bovenaan **Ritten** verschijnen de ritten onder **Te controleren**:
 - Begin- en eindadres zijn ingevuld als de plek bekend is. Een nieuwe plek typ je één keer; daarna herkent de app hem.
 - De beginstand komt van je vorige rit. Voor de eindstand doet de app een voorstel: van dezelfde route als je die eerder reed, anders een schatting op basis van de afstand. **Controleer die altijd met je kilometerteller**, of kies **Eindstand uit foto**.

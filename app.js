@@ -204,6 +204,20 @@ function renderOverzicht(){
 }
 
 /* ---------- weergave: Instellingen ---------- */
+/* ---------- tips verbergen en terugzetten ---------- */
+// Een tip in Instellingen kun je verbergen; onderaan Instellingen staat hij dan onder "Uitleg en tips".
+const hiddenTips=()=>Array.isArray(S.meta.verborgenTips)?S.meta.verborgenTips:[];
+async function setTip(key,hide){
+  const h=new Set(hiddenTips());if(key==null)h.clear();else if(hide)h.add(key);else h.delete(key);
+  S.meta.verborgenTips=[...h];await DB.set('meta',S.meta);renderTips();
+  if(hide)toast('Verborgen. Terug te vinden onder Uitleg en tips');
+  else if(key){const el=document.querySelector(`[data-tip="${CSS.escape(key)}"]`);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'})}}}
+function renderTips(){
+  const h=hiddenTips(),seen=new Map();
+  for(const el of document.querySelectorAll('[data-tip]')){el.hidden=h.includes(el.dataset.tip);if(el.dataset.tipTitle)seen.set(el.dataset.tip,el.dataset.tipTitle)}
+  const hid=[...seen].filter(([k])=>h.includes(k));const box=$('#tipBox');if(!box)return;
+  box.innerHTML=hid.length?hid.map(([k,t])=>`<button class="cell" type="button" data-showtip="${esc(k)}"><span class="grow">${esc(t)}</span><span class="val">Toon</span></button>`).join('')+(hid.length>1?`<button class="cell tint" type="button" data-showtip="">Toon alle tips weer</button>`:'')
+    :`<div class="cell"><span class="grow">Alle tips staan zichtbaar</span></div>`}
 function renderInst(){
   const hasHome=S.favs.some(isHome);
   $('#favList').innerHTML=S.favs.map(f=>`<button class="cell" type="button" data-fav="${esc(f.id)}"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;background:${isHome(f)?'var(--indigo)':'var(--tint)'}">${isHome(f)?HOUSE:PIN}</span><span class="grow"><span style="display:block">${esc(f.label||f.adres)}</span><span style="font-size:13px;color:var(--sec)">${esc(f.adres)}${f.karakter?' · '+(f.karakter==='prive'?'privé':'zakelijk'):''}${f.lat==null?' · locatie onbekend':' · binnen '+straalVan(f)+' m'}</span></span>${CHEV}</button>`).join('')+
@@ -215,6 +229,7 @@ function renderInst(){
   const ml=$('#menuLog');if(ml)ml.hidden=!S.meta.ritlogGelezen;
   const rl=$('#logVal');if(rl)rl.textContent=S.meta.ritlogGelezen?new Date(S.meta.ritlogGelezen).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
   const sw=$('#onlineSw');if(sw)sw.checked=online();const pt=$('#privTitle');if(pt)pt.textContent=online()?'Er gaat bijna niets naar buiten':'Er gaat niets naar buiten';
+  renderTips();
   const lu=S.meta.lastUpdateCheck;const uv=$('#updVal');if(uv)uv.textContent=lu?new Date(lu).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
 }
 function fillCar(){for(const el of $('#carForm').querySelectorAll('input')){if(el.type==='checkbox')el.checked=!!S.car[el.name];else el.value=S.car[el.name]||''}}
@@ -702,6 +717,8 @@ document.addEventListener('click',async e=>{
   const fl=e.target.closest('[data-fill]');if(fl){const f=$('#sf').elements[fl.dataset.fill];if(f)f.value=fl.dataset.val;const k=fl.dataset.kar;const sgb=k&&document.querySelector(`.seg[data-seg="karakter"] button[data-v="${k}"]`);if(sgb&&sheet&&sheet.mode!=='finish')sgb.click();
     if(sheet&&sheet.mode==='photo'){const fav=favByAddr(fl.dataset.val);sheet.ph.place={adres:fl.dataset.val,fav,d:0};$('#locTitle').textContent=fav?fav.label||'Vast adres':'Adres';setPin(fav);$('#locNote').textContent='Zelf gekozen'}
     updLive();return}
+  const ht=e.target.closest('[data-hidetip]');if(ht){e.preventDefault();setTip(ht.dataset.hidetip,true);return}
+  const stp=e.target.closest('[data-showtip]');if(stp){setTip(stp.dataset.showtip||null,false);return}
   const lc=e.target.closest('[data-loc]');if(lc){locate(lc.dataset.loc);return}
   const su=e.target.closest('[data-sug]');if(su){$('#sf').elements.eind.value=fmt(+su.dataset.sug);updLive();return}
   const cd=e.target.closest('[data-cand]');if(cd){const old=toInt($('#readIn').value);$('#readIn').value=fmt(+cd.dataset.cand);if(old!=null){cd.dataset.cand=old;cd.textContent=fmt(old)}else cd.remove();updPhoto();return}
