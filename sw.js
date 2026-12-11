@@ -6,7 +6,7 @@
 // openen, antwoord meestal "niet gewijzigd"). Daarin zitten geen gegevens van de gebruiker; dit gedrag hoort bij
 // de browser en kan de app niet uitzetten.
 // Ritten, adressen en foto's staan hier niet in; die staan alleen in de opslag van de iPhone (IndexedDB).
-const CACHE = 'bartje-v17';
+const CACHE = 'bartje-v18';
 const FILES = [
   './', 'index.html', 'app.js', 'ocr.js', 'pdf.js', 'manifest.webmanifest',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',

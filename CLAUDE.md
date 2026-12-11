@@ -16,6 +16,7 @@ Bartje is een rittenregistratie als web-app voor de iPhone (Zet op beginscherm),
 
 - `index.html`: opmaak, CSS, CSP en de schermen
 - `app.js`: alle logica (opslag in IndexedDB, ritten, ritlog, export, back-up)
+- Opslag: `rides` (ritten) en `kv` met `car` (huidige auto en bestuurder), `autos` (eerdere auto's, elk met `tot`), `favs`, `places`, `drafts`, `meta`. Een rit hoort bij de auto van zijn datum (`autoIdFor`); kilometerstanden alleen binnen één auto vergelijken.
 - `ocr.js`: kilometerstand lezen met Tesseract.js, EXIF-tijd en GPS
 - `sw.js`: offline-cache, cache-first
 - `lib/`: meegeleverde Tesseract.js (Apache-2.0, zie `lib/NOTICE.md`); niet aanpassen

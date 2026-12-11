@@ -20,6 +20,7 @@ Een eigen Chrome gebruiken kan met `CHROME=/pad/naar/chrome`. Een andere poort m
 | `test_jaar.py` | Controle en jaarafsluiting in Overzicht: gat opvullen en ontbrekend adres aanvullen vanuit de controle, export en back-up afvinken (klok staat vast) |
 | `test_naar_rato.py` | Privégrens naar rato: 1 okt geeft 125 km, 15 mrt 397 km, ingeleverd op 1 juni 208 km (de inleverdatum telt niet mee), alleen privékilometers binnen de periode, plus de regel in de export |
 | `test_online.py` | Online adres opzoeken (PDOK nagebootst, de test gaat niet naar buiten): standaard uit zonder verzoeken, waarschuwing bij aanzetten, adres bij Huidige locatie en in een ritlogconcept, alleen lat/lon in het verzoek, kwaadaardig antwoord blijft tekst, weer uit is weer stil |
+| `test_autos.py` | Meer auto's: wisselen, geen gat en geen overlap tussen auto's, beginstand per auto, export per auto met eigen kop, naar rato bij dezelfde werkgever, eerdere auto wijzigen en verwijderen, back-up (ook een oude zonder auto's) |
 | `test_budget.py` | Kilometerbudget: prognose onder en boven het budget, budget al op, te kort voor een prognose, afgelopen jaar, ongeldige invoer, back-up (klok staat vast) |
 | `test_gat.py` | Gat in de kilometerstand opvullen: voorstel met standen, datum en adressen, soort verplicht kiezen, daarna sluit alles aan |
 | `test_pdf.py` | Export als PDF: geldige opbouw (xref, streamlengtes), meerdere pagina's met kopregel en paginanummers, accenten, haakjes, totalen, geen tekst buiten de pagina |
