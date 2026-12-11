@@ -102,11 +102,12 @@ De app herinnert je eraan: bij je eerste ritten, als je laatste back-up een week
 Bartje is gebouwd om **geen enkel gegeven** over jou of je ritten naar buiten te sturen.
 
 - **Alles staat op je iPhone.** Ritten, adressen, locaties en foto's worden alleen in de opslag van je telefoon bewaard. Er is geen account, geen server, geen tracking en geen statistiek.
-- **Plekken herkennen gebeurt lokaal.** De app zoekt nergens een adres op. Hij herkent een plek aan je vaste adressen en aan plekken waar je eerder een adres hebt ingetypt. Een nieuwe plek typ je één keer zelf.
+- **Plekken herkennen gebeurt lokaal.** Standaard zoekt de app nergens een adres op. Hij herkent een plek aan je vaste adressen en aan plekken waar je eerder een adres hebt ingetypt. Een nieuwe plek typ je één keer zelf.
+- **Online adres opzoeken kan, als je dat wilt.** Zet je **Instellingen → Onbekend adres online opzoeken** aan, dan stuurt de app bij een plek die hij nog niet kent alleen de locatie (breedte- en lengtegraad) naar de [Locatieserver van PDOK](https://www.pdok.nl/) (Kadaster, de overheid). Die geeft het dichtstbijzijnde adres in Nederland terug; jij controleert het, en daarna herkent de app de plek zelf. PDOK ziet dan wel je IP-adres en welke locatie wordt opgevraagd. Je ritten, kilometerstanden en andere adressen gaan nooit mee. Standaard staat dit uit, en het gaat niet mee in een back-up.
 - **Foto's worden op je telefoon gelezen** en nergens heen gestuurd. De app bewaart de foto's niet.
 - **De ritlog blijft in jouw iCloud Drive.** Opdrachten schrijft het bestand op je eigen iPhone; Bartje leest het alleen als jij het kiest. Het bevat tijden en locaties, dus net als bij back-ups helpt **Geavanceerde gegevensbescherming** om het alleen voor jou leesbaar te maken.
-- **Geen gegevens over het netwerk.** De app draait volledig uit zijn eigen opslag op je iPhone. Alleen bij installeren en bij een nieuwe versie haalt hij bestanden van deze website. Er gaan nooit ritten, adressen, locaties of foto's mee.
-- **Beveiligd tegen per ongeluk lekken.** Een strikte beveiligingsregel (Content-Security-Policy) verbiedt de app om verbinding te maken met welke andere website dan ook.
+- **Geen gegevens over het netwerk.** De app draait volledig uit zijn eigen opslag op je iPhone. Alleen bij installeren en bij een nieuwe versie haalt hij bestanden van deze website. Er gaan nooit ritten, adressen, locaties of foto's mee. De enige uitzondering is online adres opzoeken, als je dat zelf aanzet: dan gaat bij een onbekende plek alleen die locatie naar PDOK.
+- **Beveiligd tegen per ongeluk lekken.** Een strikte beveiligingsregel (Content-Security-Policy) verbiedt de app om verbinding te maken met welke andere website dan ook, behalve de Locatieserver van PDOK voor het online opzoeken hierboven.
 
 **Wat er technisch wél kan gebeuren, en wat dat betekent**
 - Bij installeren en bij "Zoek naar update" ziet GitHub, dat deze website host, je IP-adres en welk type browser je gebruikt, zoals bij elk bezoek aan een website. Niet je ritten, adressen of locatie.

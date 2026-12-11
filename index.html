@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bartje</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://api.pdok.nl; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Bartje: rittenregistratie voor een auto van de zaak, volgens het model van de Belastingdienst. Alles blijft op je iPhone.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -206,12 +206,17 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
   <input type="file" id="logFile" accept=".txt,text/plain" hidden>
   <div class="hdr">Privacy</div>
   <div class="group">
-    <div class="cell stack"><span>Er gaat niets naar buiten</span><span class="lbl" style="font-size:15px">Ritten, adressen, locaties en foto's blijven op deze iPhone. Er is geen account, geen server en geen tracking. Bij het openen vraagt je iPhone alleen of er een nieuwe versie van de app is, en haalt die dan op. Daarbij gaan geen gegevens van jou mee. Met "Zoek naar update" kun je direct kijken.</span></div>
+    <div class="cell stack"><span id="privTitle">Er gaat niets naar buiten</span><span class="lbl" style="font-size:15px">Ritten, adressen, locaties en foto's blijven op deze iPhone. Er is geen account, geen server en geen tracking. Bij het openen vraagt je iPhone alleen of er een nieuwe versie van de app is, en haalt die dan op. Daarbij gaan geen gegevens van jou mee. Met "Zoek naar update" kun je direct kijken.</span></div>
     <div class="cell"><span class="grow">Laatst naar updates gezocht</span><span class="val" id="updVal">Nog niet</span></div>
     <button class="cell tint" type="button" data-act="update">Zoek naar update</button>
   </div>
+  <div class="hdr">Adressen opzoeken</div>
+  <div class="group">
+    <label class="cell"><span class="grow">Onbekend adres online opzoeken</span><input id="onlineSw" type="checkbox" class="switch" role="switch"></label>
+  </div>
+  <p class="ftr">Standaard uit: dan herkent Bartje plekken alleen op deze iPhone en typ je een nieuw adres zelf. Zet je dit aan, dan stuurt de app bij een onbekende plek de locatie naar de Locatieserver van PDOK (Kadaster, de overheid) en vult het adres dat daar het dichtst bij ligt in. Alleen bij een plek die de app nog niet kent, en alleen in Nederland. Je controleert het adres zelf.</p>
   <p class="ftr">Gebruik je iCloud-back-ups, zet dan in de Instellingen van je iPhone "Geavanceerde gegevensbescherming" aan. Dan kan alleen jij je back-up in iCloud Drive lezen.</p>
-  <p class="ftr" id="ver">Bartje 2.6.0</p>
+  <p class="ftr" id="ver">Bartje 2.7.0</p>
 </main>
 
 <style>

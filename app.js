@@ -61,11 +61,13 @@ const isHome=f=>!!f&&/^thuis/i.test(f.label||'');
 const placeName=a=>{const f=favByAddr(a);return f&&f.label?f.label:a||'adres onbekend'};
 
 /* ---------- plekken herkennen, volledig op dit toestel ---------- */
-// Er gaat NOOIT een locatie of adres naar buiten. Een plek wordt herkend aan:
+// Standaard gaat er NOOIT een locatie of adres naar buiten. Een plek wordt herkend aan:
 // 1. een vast adres (Instellingen) met een vastgelegde locatie, binnen de straal van dat adres (standaard 200 m).
 //    Dan wordt altijd precies het vaste adres ingevuld, nooit een adres een paar huizen verderop;
 // 2. een plek die de app eerder heeft geleerd: een locatie met het adres dat je er toen bij typte, binnen 150 m.
 // Onbekende plek: je typt het adres zelf, en de app onthoudt het voor de volgende keer.
+// Alleen als de gebruiker "Onbekend adres online opzoeken" aanzet (standaard uit), vraagt de app bij een
+// onbekende plek het dichtstbijzijnde adres op bij de Locatieserver van PDOK. Dat is het enige verzoek naar buiten.
 const STRALEN=[100,200,300,500];
 const straalVan=f=>STRALEN.includes(f&&f.straal)?f.straal:200;
 function here(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('geen'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}),rej,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})})}
@@ -86,6 +88,22 @@ async function learnPlace(adres,lat,lon){
   const f=S.favs.find(f=>same(f.adres,adres)&&f.lat==null);if(f){f.lat=+lat.toFixed(5);f.lon=+lon.toFixed(5);await DB.set('favs',S.favs)}
   await DB.set('places',S.places);
 }
+// Online opzoeken (opt-in): alleen de afgeronde locatie gaat mee, geen adres, rit of ander gegeven.
+const online=()=>S.meta.adresOpzoeken===true;
+const PDOK='https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse';
+async function lookupAddr(lat,lon){
+  if(!online()||lat==null||lon==null||!navigator.onLine)return'';
+  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),6000);
+  try{
+    const u=`${PDOK}?lat=${(+lat).toFixed(5)}&lon=${(+lon).toFixed(5)}&type=adres&rows=1&fl=straatnaam,huis_nlt,postcode,woonplaatsnaam,afstand`;
+    const r=await fetch(u,{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});if(!r.ok)return'';
+    const x=((await r.json()).response||{}).docs?.[0];if(!x||!(+x.afstand<=100))return'';
+    const st=txt(x.straatnaam,60),nr=txt(String(x.huis_nlt??''),12),pc=txt(x.postcode,7).replace(/\s/g,''),pl=txt(x.woonplaatsnaam,60);
+    if(!st||!pl)return'';return`${st}${nr?' '+nr:''}, ${/^\d{4}[A-Z]{2}$/.test(pc)?pc.slice(0,4)+' '+pc.slice(4)+' ':''}${pl}`;
+  }catch(e){return''}finally{clearTimeout(tm)}}
+async function setOnline(on){
+  if(on&&await ask('Adressen online opzoeken?','Bij een plek die Bartje nog niet kent, gaat je locatie dan naar de Locatieserver van PDOK (Kadaster). Daar is te zien vanaf welk IP-adres en wanneer je waar was. Je ritten en kilometerstanden gaan niet mee. Bekende plekken en vaste adressen blijven op deze iPhone.',[['Annuleer',''],['Zet aan','d']])!==1)on=false;
+  S.meta.adresOpzoeken=on;await DB.set('meta',S.meta);renderInst();if(on)toast('Onbekende adressen worden online opgezocht')}
 const placeFromLearned=adres=>S.places.filter(p=>same(p.adres,adres)).sort((a,b)=>(b.n||1)-(a.n||1))[0];
 
 /* ---------- back-upherinnering ---------- */
@@ -196,6 +214,7 @@ function renderInst(){
    <button class="cell tint" type="button" data-act="restore">Zet een back-up terug</button>`;
   const ml=$('#menuLog');if(ml)ml.hidden=!S.meta.ritlogGelezen;
   const rl=$('#logVal');if(rl)rl.textContent=S.meta.ritlogGelezen?new Date(S.meta.ritlogGelezen).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
+  const sw=$('#onlineSw');if(sw)sw.checked=online();const pt=$('#privTitle');if(pt)pt.textContent=online()?'Er gaat bijna niets naar buiten':'Er gaat niets naar buiten';
   const lu=S.meta.lastUpdateCheck;const uv=$('#updVal');if(uv)uv.textContent=lu?new Date(lu).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
 }
 function fillCar(){for(const el of $('#carForm').querySelectorAll('input')){if(el.type==='checkbox')el.checked=!!S.car[el.name];else el.value=S.car[el.name]||''}}
@@ -271,7 +290,12 @@ function openSheet(mode,r){
   }
   showSheet(title,h+tail(cta));
   updLive();
+  if(mode==='draft'&&online())fillOnline(sheet);
 }
+async function fillOnline(sh){
+  for(const k of['van','naar']){const c=sh.coords[k];const el=$('#sf')?.elements[k];if(!c||!el||el.value)continue;
+    el.placeholder='Adres online opzoeken…';const a=await lookupAddr(c.lat,c.lon);if(sheet!==sh)return;
+    el.placeholder='Nieuwe plek: typ het adres';if(a&&!el.value){el.value=a;el.dispatchEvent(new Event('input',{bubbles:true}))}}}
 function closeSheet(){const sc=$('#scrim'),sh=$('#sheet');sc.classList.remove('show');sh.classList.remove('show');document.body.style.overflow='';sheet=null;setTimeout(()=>{if(!sheet){sc.hidden=true;sh.hidden=true}},380)}
 function val(n){const el=$('#sf').elements[n];return el&&el.value!=null?el.value.trim():''}
 function updLive(){
@@ -396,7 +420,11 @@ function showPlace(){
     if(pl.fav&&pl.fav.karakter&&p.mode==='start'){const b=document.querySelector(`.seg[data-seg="karakter"] button[data-v="${pl.fav.karakter}"]`);b&&b.click()}
     $('#locNote').textContent=(p.locSrc==='foto'?'Locatie uit de foto':'Locatie van nu')+(pl.fav?`, ${pl.d} m van ${pl.fav.label||'dit adres'}`:`, ${pl.d} m van een eerder bezochte plek`);
   }else{$('#locTitle').textContent='Waar was dit?';$('#locPin').className='pin none';
-    $('#locNote').textContent=p.locSrc==='geen'?'De foto heeft geen locatie. Kies een adres of typ het in.':'Nieuwe plek. Typ het adres; de app herkent deze plek daarna zelf.'}
+    $('#locNote').textContent=p.locSrc==='geen'?'De foto heeft geen locatie. Kies een adres of typ het in.':'Nieuwe plek. Typ het adres; de app herkent deze plek daarna zelf.';
+    if(p.coords&&online()&&!$('#locIn').value){const c=p.coords;$('#locNote').textContent='Adres online opzoeken…';
+      lookupAddr(c.lat,c.lon).then(a=>{if(!sheet||sheet.ph!==p||p.coords!==c)return;
+        if(a&&!$('#locIn').value){$('#locIn').value=a;$('#locTitle').textContent='Adres';setPin(null);$('#locNote').textContent='Online opgezocht. Controleer het adres; de app herkent deze plek daarna zelf.';updPhoto()}
+        else if(!$('#locIn').value)$('#locNote').textContent='Geen adres gevonden. Typ het adres; de app herkent deze plek daarna zelf.'})}}
   updPhoto();
 }
 function updPhoto(){
@@ -638,7 +666,8 @@ let tt;function toast(t){$('#tmsg').textContent=t;const el=$('#toast');el.classL
 function ask(title,msg,btns){return new Promise(res=>{const w=document.createElement('div');w.className='alert';w.innerHTML=`<div class="glass" role="alertdialog" aria-labelledby="at"><h3 id="at">${esc(title)}</h3><p>${esc(msg)}</p><div class="ab">${btns.map(([t,c],i)=>`<button type="button" class="${c}" data-i="${i}">${esc(t)}</button>`).join('')}</div></div>`;document.body.append(w);w.querySelector('button.d,button.p')?.focus();w.onclick=e=>{const b=e.target.closest('button');if(!b)return;w.remove();res(+b.dataset.i)}})}
 
 /* ---------- locatieknop in formulieren ---------- */
-// Gebruikt alleen de locatie van dit toestel en vergelijkt die met bekende plekken. Er gaat niets naar buiten.
+// Gebruikt de locatie van dit toestel en vergelijkt die met bekende plekken. Alleen met online opzoeken aan
+// gaat bij een onbekende plek de locatie naar PDOK.
 async function locate(field){
   toast('Locatie bepalen…');
   try{const h=await here();const el=$('#sf').elements[field];
@@ -647,7 +676,9 @@ async function locate(field){
     const pl=placeFor(h.lat,h.lon);
     if(sheet.mode==='photo'){sheet.ph.place=pl;sheet.ph.locSrc='nu';sheet.ph.coords={lat:h.lat,lon:h.lon};showPlace();$('#toast').classList.remove('show');return}
     if(pl.adres){if(el)el.value=pl.adres;$('#toast').classList.remove('show')}
-    else{if(el){el.value='';el.focus()}toast('Nieuwe plek. Typ het adres, dan herkent de app deze plek voortaan.')}
+    else{const a=await lookupAddr(h.lat,h.lon);
+      if(a&&el){el.value=a;toast('Online opgezocht. Controleer het adres.')}
+      else{if(el){el.value='';el.focus()}toast('Nieuwe plek. Typ het adres, dan herkent de app deze plek voortaan.')}}
     updLive();
   }catch(e){toast('Geen toegang tot locatie')}}
 
@@ -698,6 +729,7 @@ $('#sdone').onclick=()=>submitSheet();
 $('#sclose').onclick=closeSheet;$('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#camMenu').hidden)showMenu(false);else if(sheet)closeSheet()}});
 $('#carForm').addEventListener('change',async e=>{const el=e.target;let v=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();if(el.name==='kenteken'){v=v.toUpperCase();el.value=v}await setKV('car',{...S.car,[el.name]:v});renderRitten();renderOverzicht()});
+$('#onlineSw').addEventListener('change',e=>setOnline(e.target.checked));
 $('#logFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importLog(f)});
 $('#draftIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)draftPhoto(f)});
 $('#restoreFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)});
