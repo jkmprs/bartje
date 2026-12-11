@@ -492,10 +492,22 @@ async function submitBatch(){
 // conceptritten die je eerst controleert: een rit komt pas in de registratie als jij hem bevestigt.
 const MERGE_GAP=5*60e3; // korter stilstaan dan dit (tanken, iemand afzetten) blijft één rit
 function coord(v,max){const s=String(v??'').trim().replace(',','.');if(!/^-?\d{1,3}(\.\d+)?$/.test(s))return null;const n=parseFloat(s);return Math.abs(n)<=max?n:null}
+// Maandnamen voor een datum die Opdrachten niet als ISO schrijft: '10 dec 2026 om 22:34', 'Dec 10, 2026 at 10:34 PM'.
+const MONTHS=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december',
+  'january','february','march','april','may','june','july','august','september','october','november','december'];
+function monthNr(w){
+  w=norm(w).replace(/\.$/,'');if(w==='mrt')return 3;if(w==='sept')return 9;
+  const i=MONTHS.findIndex(x=>x===w||(w.length===3&&x.slice(0,3)===w));return i<0?0:i%12+1}
 function parseWhen(v){
-  const s=String(v??'').trim();let m,d=null;
+  const s=String(v??'').trim().replace(/\s+/g,' ');let m,d=null;
+  const T='(\\d{1,2})[:.](\\d{2})(?:[:.](\\d{2}))?(?: ?([ap])\\.? ?m\\.?)?';  // tijd, eventueel met AM/PM
+  const at=(y,mo,da,h,mi,se,ap)=>{h=+h;if(ap){if(h<1||h>12)return null;h=h%12+(/p/i.test(ap)?12:0)}
+    if(!mo||da<1||da>31||h>23||mi>59||(se||0)>59)return null;const x=new Date(+y,mo-1,+da,h,+mi,+(se||0));return x.getDate()===+da?x:null};
   if(/^\d{4}-\d{2}-\d{2}[T ]\d{1,2}:\d{2}/.test(s))d=new Date(s.replace(' ','T'));
   else if((m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})[ ,]+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?/)))d=new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0));
+  // eventueel een weekdag ervoor ('woensdag 10 december 2026', 'Wed, Dec 10, 2026'), en 'om', 'at' of een komma voor de tijd
+  else if((m=s.match(new RegExp('^(?:[a-z]+\\.?,? )?(\\d{1,2}) ([a-z]+\\.?) (\\d{4}),? (?:om |at )?'+T+'$','i'))))d=at(m[3],monthNr(m[2]),m[1],m[4],m[5],m[6],m[7]);
+  else if((m=s.match(new RegExp('^(?:[a-z]+\\.?,? )?([a-z]+\\.?) (\\d{1,2}),? (\\d{4}),? (?:om |at )?'+T+'$','i'))))d=at(m[3],monthNr(m[1]),m[2],m[4],m[5],m[6],m[7]);
   return d&&!isNaN(d)&&d.getFullYear()>=2000&&d.getFullYear()<=2100?d:null}
 function parseLog(text){
   const ev=[];

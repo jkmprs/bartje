@@ -63,7 +63,7 @@ Je burgerservicenummer vraagt en bewaart de app niet. Dat vul je zelf in op de e
 Bartje kan zelf niet zien wanneer je in de auto stapt; een web-app mag niet op de achtergrond draaien. De app Opdrachten op je iPhone kan dat wel. Die schrijft bij instappen en uitstappen een regel in een tekstbestand in iCloud Drive, en Bartje leest dat bestand als jij het kiest. De stappen staan in de app bij **Instellingen → Automatisch vastleggen met je auto**. Kort:
 
 1. Maak in Opdrachten een automatisering met de trigger **Bluetooth**, kies als apparaat **alleen je eigen auto** en **Verbonden**, en zet **Bevestig vóór uitvoeren** uit. Zo telt een andere auto met CarPlay niet mee.
-2. Acties: **Haal huidige locatie op**, dan **Tekst** met `start;` + huidige datum (notatie ISO 8601, met tijd) + `;` + breedtegraad + `;` + lengtegraad, dan **Voeg toe aan tekstbestand**. Die actie staat er als "Achtervoegen tekst aan [map]": kies een map in iCloud Drive, vul bij **Bestandspad** `bartje/ritlog.txt` in en zet **Maak nieuwe regel** aan.
+2. Acties: **Haal huidige locatie op**, dan **Tekst** met `start;` + huidige datum (notatie ISO 8601, met tijd; een Nederlandse of Engelse notatie zoals `10 dec 2026 om 22:34` lukt ook) + `;` + breedtegraad + `;` + lengtegraad, dan **Voeg toe aan tekstbestand**. Die actie staat er als "Achtervoegen tekst aan [map]": kies een map in iCloud Drive, vul bij **Bestandspad** `bartje/ritlog.txt` in en zet **Maak nieuwe regel** aan.
 3. Een tweede automatisering, hetzelfde maar met **Geen verbinding** en `stop;`.
 4. Test beide zonder auto: tik in de automatisering rechtsonder op ▶ en kies bij locatie en bestanden **Sta altijd toe**. Anders blijft de automatisering in de auto op die vraag hangen.
 

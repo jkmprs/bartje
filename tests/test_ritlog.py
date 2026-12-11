@@ -29,6 +29,12 @@ dit is geen regel
 <img src=x onerror=alert(1)>;2026-12-11T10:00:00+01:00;1;1
 start;2026-12-11T19:00:00+01:00;52,37;4,89
 """
+LOGLOC="""start;12 dec 2026 om 08:00;52,3715;4,8900
+stop;12 december 2026 om 08:45:10;52,0916;5,1200
+start;Dec 13, 2026 at 5:00 PM;52,0916;5,1200
+stop;13 Dec 2026 at 17:40;52,3702;4,8901
+start;31 feb 2026 om 10:00;52,37;4,89
+"""
 KV="k=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result)}})"
 RIDES="()=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('rides').objectStore('rides').getAll();t.onsuccess=()=>r(t.result)}})"
 async def main():
@@ -99,6 +105,12 @@ async def main():
         async with pg.expect_download() as dl: await pg.click('#backupBox [data-act=backup]')
         d=await dl.value; data=json.load(open(await d.path()))
         print('9. back-up: versie',data['versie'],'| concepten',len(data['drafts']),'| ritlogTot',data['ritlogTot'],'| rit met log',sum(1 for x in data['rides'] if x.get('log')))
+        # 10. datum niet als ISO: Nederlandse en Engelse notatie van Opdrachten
+        open(str(OUT/'ritlog2.txt'),'w').write(LOGTXT+LOGLOC)
+        n0=len(await pg.evaluate(KV,'drafts'))
+        await pg.set_input_files('#logFile',str(OUT/'ritlog2.txt')); await pg.wait_for_timeout(600)
+        new=[d['start'] for d in await pg.evaluate(KV,'drafts') if d['start']>='2026-12-12']
+        print('10. gelokaliseerd:',await pg.inner_text('#tmsg'),'| nieuw',len(await pg.evaluate(KV,'drafts'))-n0,'| starts',sorted(new))
         print('NETWERK hosts:',hosts,'| CSP:',csp,'| fouten:',errs)
         await b.close()
 asyncio.run(main())
