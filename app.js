@@ -210,6 +210,9 @@ function renderOverzicht(){
   const months=[];for(let m=0;m<12;m++){const rs=list.filter(r=>+r.datum.slice(5,7)===m+1);if(rs.length)months.push({m,...stats(rs)})}
   const max=Math.max(1,...months.map(x=>x.tot));
   const missing=['naam','merk','type','kenteken','sinds'].filter(k=>!S.car[k]);
+  const firstGap=list.find(r=>r.gap),noAddr=list.filter(r=>r.karakter!=='prive'&&r.eind!=null&&(!r.van||!r.naar));
+  const nowD=new Date(),closing=list.length>0&&(year<nowD.getFullYear()||(year===nowD.getFullYear()&&nowD.getMonth()===11));
+  const exported=(S.meta.export||{})[year],backedUp=!!S.meta.lastBackup&&!S.meta.changes;
   const rt=rato(year),lim=limitFor(year);const mnd=m=>(Math.round(m*10)/10).toLocaleString('nl-NL');
   $('#ov').innerHTML=`
   <div class="hero" style="margin-top:14px"><div class="lbl">Privékilometers ${year}</div><div class="odo num">${fmt(pri)}<small>van ${fmt(lim)} km</small></div>
@@ -217,10 +220,13 @@ function renderOverzicht(){
   <div class="from" style="margin:10px 0 0">${pri>lim?`De grens van ${fmt(lim)} km is overschreden. Dan is bijtelling van toepassing: overleg met je werkgever.`:`Nog ${fmt(lim-pri)} km over. ${rt?`Naar rato: de auto staat ${mnd(rt.maanden)} van de 12 maanden van ${year} ter beschikking, dus ${mnd(rt.maanden)}/12 × 500 km.`:'Onder de 500 km privé per jaar geldt geen bijtelling.'}`}</div></div>
   ${budgetHTML(year,s.tot)}
   <div class="big3"><div><b class="num">${fmt(s.zak)}</b><span>km zakelijk</span></div><div><b class="num">${fmt(s.tot)}</b><span>km totaal</span></div><div><b class="num">${fmt(list.length)}</b><span>ritten</span></div></div>
-  <div class="hdr">Controle</div><div class="group">
-   <div class="cell">${gaps||open?BAD('red'):OK}<span class="grow">${gaps?`${gaps} ${gaps===1?'rit sluit':'ritten sluiten'} niet aan op de vorige kilometerstand`:open?'Er staat nog een rit open':'Kilometerstanden sluiten op elkaar aan'}</span></div>
+  <div class="hdr">${closing?'Jaar afsluiten':'Controle'}</div><div class="group">
+   <div class="cell">${gaps||open?BAD('red'):OK}<span class="grow">${gaps?`${gaps} ${gaps===1?'rit sluit':'ritten sluiten'} niet aan op de vorige kilometerstand`:open?'Er staat nog een rit open':'Kilometerstanden sluiten op elkaar aan'}</span>${firstGap?(firstGap.gap>0?`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-gap="${esc(firstGap.id)}">Gat opvullen</button>`:`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-ride="${esc(firstGap.id)}">Bekijk</button>`):''}</div>
+   <div class="cell">${noAddr.length?BAD('orange'):OK}<span class="grow">${noAddr.length?`${noAddr.length} ${noAddr.length===1?'zakelijke rit mist':'zakelijke ritten missen'} een begin- of eindadres`:'Zakelijke ritten hebben begin- en eindadres'}</span>${noAddr.length?`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-ride="${esc(noAddr[0].id)}">Aanvullen</button>`:''}</div>
    ${S.drafts.length?`<div class="cell">${BAD('orange')}<span class="grow">${S.drafts.length} ${S.drafts.length===1?'rit':'ritten'} uit de ritlog nog controleren</span><button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-tab="ritten">Bekijk</button></div>`:''}
    <div class="cell">${missing.length?BAD('orange'):OK}<span class="grow">${missing.length?'Gegevens van auto of bestuurder ontbreken':'Gegevens van auto en bestuurder compleet'}</span>${missing.length?`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-tab="inst">Aanvullen</button>`:''}</div>
+   ${closing?`<div class="cell">${exported?OK:BAD('orange')}<span class="grow">${exported?`Export van ${year} gedeeld op ${new Date(exported).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}`:`Nog geen export van ${year} bewaard`}</span>${exported?'':`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-act="pdf">PDF</button>`}</div>
+   <div class="cell">${backedUp?OK:BAD('orange')}<span class="grow">${backedUp?'Back-up bevat alle wijzigingen':'Wijzigingen nog niet in een back-up'}</span>${backedUp?'':`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-act="backup">Back-up</button>`}</div>`:''}
   </div>
   ${months.length?`<div class="hdr">Per maand <span style="color:var(--sec);font-weight:400">· zakelijk en <span style="color:var(--orange)">privé</span></span></div><div class="group">${months.map(x=>`<div class="cell mrow"><span>${MND[x.m]}</span><span class="mbar" aria-hidden="true"><i style="width:${x.zak/max*100}%"></i><i class="p" style="width:${x.pri/max*100}%"></i></span><span class="num" style="white-space:nowrap">${fmt(x.tot)} km</span></div>`).join('')}</div>`:'<p class="empty">Geen ritten in '+year+'.</p>'}
   <div class="hdr">Export</div><div class="group">
@@ -686,7 +692,7 @@ async function exportPdf(){
     cols:PDF_HEAD.map((label,i)=>({label,w:W[i],align:A[i]})),rows,
     totals:totalsFor(list,year).map(([a,b])=>[a,fmt(b)+' km']),
     footer:`Rittenregistratie ${c.kenteken||''} ${year} · gemaakt met Bartje op ${nlDate(today())}`.replace('  ',' ')});
-  const ok=await shareFile(new File([blob],`Rittenregistratie ${k} ${year}.pdf`,{type:'application/pdf'}));
+  const ok=await shareFile(new File([blob],`Rittenregistratie ${k} ${year}.pdf`,{type:'application/pdf'}));if(ok)await markExport(year);
   const lb=S.meta.lastBackup?new Date(S.meta.lastBackup):null;
   if(ok&&S.rides.length&&(!lb||S.meta.changes)){if(await ask('Ook een back-up maken?','Dan staat er meteen een actuele kopie van al je ritten in iCloud Drive.',[['Niet nu',''],['Back-up maken','p']])===1)backup()}}
 // Cellen die met = + - @ beginnen kan Excel als formule uitvoeren; zet er een apostrof voor (getallen blijven getallen).
@@ -695,8 +701,9 @@ const q=v=>{v=safeCell(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 async function shareFile(file){
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:file.name});return true}catch(e){if(e&&e.name==='AbortError')return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}
+async function markExport(y){S.meta.export={...(S.meta.export||{}),[y]:new Date().toISOString()};await DB.set('meta',S.meta);renderOverzicht()}
 async function exportYear(){const csv='﻿'+table(year).map(r=>r.map(q).join(';')).join('\r\n');const k=(S.car.kenteken||'auto').replace(/[^\w-]/g,'');
-  const ok=await shareFile(new File([csv],`Rittenregistratie ${k} ${year}.csv`,{type:'text/csv'}));
+  const ok=await shareFile(new File([csv],`Rittenregistratie ${k} ${year}.csv`,{type:'text/csv'}));if(ok)await markExport(year);
   const lb=S.meta.lastBackup?new Date(S.meta.lastBackup):null;
   if(ok&&S.rides.length&&(!lb||S.meta.changes)){if(await ask('Ook een back-up maken?','Dan staat er meteen een actuele kopie van al je ritten in iCloud Drive.',[['Niet nu',''],['Back-up maken','p']])===1)backup()}}
 async function copyTable(){const t=table(year).map(r=>r.map(v=>safeCell(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Tabel gekopieerd')}catch(e){toast('Kopiëren lukte niet')}}

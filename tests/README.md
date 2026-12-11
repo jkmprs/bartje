@@ -17,6 +17,7 @@ Een eigen Chrome gebruiken kan met `CHROME=/pad/naar/chrome`. Een andere poort m
 |---|---|
 | `test_privacy.py` | Offline installatie, plekken herkennen zonder netwerk, export tegen formules (`=HYPERLINK`), kwaadaardige back-up, welke verzoeken de app doet en naar welke hosts, CSP-meldingen |
 | `test_ritlog.py` | Ritlog inlezen: vaste adressen binnen de straal, korte stops samenvoegen, datum als ISO of in het Nederlands of Engels, optioneel vijfde veld privé/zakelijk (Siri), nieuwe plekken leren, niet dubbel inlezen, back-up met concepten, vaste routes |
+| `test_jaar.py` | Controle en jaarafsluiting in Overzicht: gat opvullen en ontbrekend adres aanvullen vanuit de controle, export en back-up afvinken (klok staat vast) |
 | `test_naar_rato.py` | Privégrens naar rato: 1 okt geeft 125 km, 15 mrt 397 km, ingeleverd op 1 juni 208 km (de inleverdatum telt niet mee), alleen privékilometers binnen de periode, plus de regel in de export |
 | `test_online.py` | Online adres opzoeken (PDOK nagebootst, de test gaat niet naar buiten): standaard uit zonder verzoeken, waarschuwing bij aanzetten, adres bij Huidige locatie en in een ritlogconcept, alleen lat/lon in het verzoek, kwaadaardig antwoord blijft tekst, weer uit is weer stil |
 | `test_budget.py` | Kilometerbudget: prognose onder en boven het budget, budget al op, te kort voor een prognose, afgelopen jaar, ongeldige invoer, back-up (klok staat vast) |

@@ -90,7 +90,7 @@ Verbindt je iPhone alleen met een kabel met CarPlay, zonder Bluetooth, gebruik d
 
 In **Overzicht** kies je een jaar en tik je op **Deel als Excel-bestand**. Je kunt het bestand mailen, bewaren in Bestanden of openen in Excel of Numbers. **Kopieer als tabel** zet de gegevens op het klembord om te plakken. **Deel als PDF** maakt een nette PDF van het jaar, liggend A4, met dezelfde kolommen en totalen, om te mailen of te printen. De PDF wordt op je iPhone gemaakt; er gaat niets naar buiten. Het vak voor je burgerservicenummer blijft leeg: dat bewaart de app niet.
 
-Bewaar elk jaar een export. De Belastingdienst kan tot zeven jaar terug gegevens opvragen.
+Bewaar elk jaar een export. De Belastingdienst kan tot zeven jaar terug gegevens opvragen. Na afloop van een jaar (en in december) staat in **Overzicht** onder **Jaar afsluiten** wat er nog moet: gaten in de kilometerstand, zakelijke ritten zonder adres, de export en een back-up. Met de knop ernaast los je het meteen op.
 
 ## Back-up en nieuwe iPhone
 
