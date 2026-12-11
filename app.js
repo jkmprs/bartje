@@ -107,15 +107,23 @@ function backupState(){
 function quickHTML(){const q=quickRoutes();return q.length?`<div class="quick"><span>Vaste routes</span>${q.map((x,i)=>`<button type="button" class="chip" data-quick="${i}">${esc(placeName(x.naar))} · ${fmt(x.km)} km</button>`).join('')}</div>`:''}
 /* ---------- privégrens: 500 km per kalenderjaar, of naar rato ---------- */
 // Heb je de auto maar een deel van het jaar, dan geldt (Belastingdienst) maanden/12 x 500 km.
+// "Tot" is de inleverdatum: die dag telt niet mee. Ingeleverd op 1 juni geeft 5/12 x 500 = 208 km.
 // Een gedeeltelijke maand telt naar het aantal dagen in die maand. Afgerond naar beneden, dan zit je nooit te ruim.
-// Als optie: wie halverwege het jaar alleen van auto wisselt, telt juist wel met 500 km over het hele jaar.
-function rato(y){
+// Alleen privékilometers binnen de periode tellen mee: na een wisseling van werkgever niet die van de oude auto.
+// Als optie: wie halverwege het jaar alleen van auto wisselt, laat naar rato uit en telt met 500 km over het hele jaar.
+function period(y){
   const c=S.car;if(!c.naarRato)return null;
-  const a=isDate(c.sinds)&&+c.sinds.slice(0,4)===y?dayOf(c.sinds):new Date(y,0,1),b=isDate(c.tot)&&+c.tot.slice(0,4)===y?dayOf(c.tot):new Date(y,11,31);
-  if(isDate(c.sinds)&&+c.sinds.slice(0,4)>y||isDate(c.tot)&&+c.tot.slice(0,4)<y||b<a)return{maanden:0,km:0};
+  let a=new Date(y,0,1),b=new Date(y,11,31);
+  if(isDate(c.sinds)){const d=dayOf(c.sinds);if(d>a)a=d}
+  if(isDate(c.tot)){const d=dayOf(c.tot);d.setDate(d.getDate()-1);if(d<b)b=d}
+  return{a,b}}
+function rato(y){
+  const p=period(y);if(!p)return null;
   let m=0;for(let i=0;i<12;i++){const dim=new Date(y,i+1,0).getDate();const s0=new Date(y,i,1),e0=new Date(y,i,dim);
-    const s1=a>s0?a:s0,e1=b<e0?b:e0;if(e1>=s1)m+=(Math.round((e1-s1)/864e5)+1)/dim}
+    const s1=p.a>s0?p.a:s0,e1=p.b<e0?p.b:e0;if(e1>=s1)m+=(Math.round((e1-s1)/864e5)+1)/dim}
   return{maanden:m,km:Math.floor(500*m/12+1e-9)}}
+// Privékilometers die tegen de grens van jaar y tellen.
+function priFor(list,y){const p=period(y);return stats(p?list.filter(r=>{const d=dayOf(r.datum);return d>=p.a&&d<=p.b}):list).pri}
 const limitFor=y=>{const r=rato(y);return r?r.km:500};
 const pctOf=(pri,lim)=>lim>0?Math.min(100,pri/lim*100):pri>0?100:0;
 const lvl=(pri,lim)=>pri>lim?'over':pri>=lim*.8?'warn':'';
@@ -128,7 +136,7 @@ function renderRitten(){
   const bk=backupState();
   if(bk)notes+=`<div class="banner"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><path d="M6 17a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17 9a4 4 0 0 1 0 8"/><path d="M11 11v7M8 15l3 3 3-3"/></svg><div><b>${esc(bk.title)}</b>${esc(bk.text)}<br><button type="button" data-act="${bk.act}">${esc(bk.btn)}</button></div></div>`;
   $('#notes').innerHTML=notes;
-  const o=openRide(),last=lastDone();const pri=stats(inYear(annotated(),new Date().getFullYear())).pri;
+  const o=openRide(),last=lastDone();const cy=new Date().getFullYear(),pri=priFor(inYear(annotated(),cy),cy);
   const ofav=o&&favByAddr(o.van);
   const lastPlace=last&&last.naar?(favByAddr(last.naar)?.label||last.naar.split(',').pop().trim().replace(/^\d{4}\s?[A-Z]{2}\s/,'')):'';
   $('#hero').innerHTML=o
@@ -154,15 +162,15 @@ const BAD=c=>`<svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"
 function renderOverzicht(){
   const ann=annotated();const ys=new Set([new Date().getFullYear(),year]);ann.forEach(r=>ys.add(+r.datum.slice(0,4)));
   $('#years').innerHTML=[...ys].sort((a,b)=>b-a).map(y=>`<button type="button" role="tab" aria-selected="${y===year}" class="${y===year?'on':''}" data-year="${y}">${y}</button>`).join('');
-  const list=inYear(ann,year);const s=stats(list);const gaps=list.filter(r=>r.gap).length;const open=list.filter(r=>r.km==null).length;
+  const list=inYear(ann,year);const s=stats(list),pri=priFor(list,year);const gaps=list.filter(r=>r.gap).length;const open=list.filter(r=>r.km==null).length;
   const months=[];for(let m=0;m<12;m++){const rs=list.filter(r=>+r.datum.slice(5,7)===m+1);if(rs.length)months.push({m,...stats(rs)})}
   const max=Math.max(1,...months.map(x=>x.tot));
   const missing=['naam','merk','type','kenteken','sinds'].filter(k=>!S.car[k]);
   const rt=rato(year),lim=limitFor(year);const mnd=m=>(Math.round(m*10)/10).toLocaleString('nl-NL');
   $('#ov').innerHTML=`
-  <div class="hero" style="margin-top:14px"><div class="lbl">Privékilometers ${year}</div><div class="odo num">${fmt(s.pri)}<small>van ${fmt(lim)} km</small></div>
-  <div class="track" style="height:10px;border-radius:5px;margin-top:10px"><i class="${lvl(s.pri,lim)}" style="width:${pctOf(s.pri,lim)}%"></i></div>
-  <div class="from" style="margin:10px 0 0">${s.pri>lim?`De grens van ${fmt(lim)} km is overschreden. Dan is bijtelling van toepassing: overleg met je werkgever.`:`Nog ${fmt(lim-s.pri)} km over. ${rt?`Naar rato: de auto staat ${mnd(rt.maanden)} van de 12 maanden van ${year} ter beschikking, dus ${mnd(rt.maanden)}/12 × 500 km.`:'Onder de 500 km privé per jaar geldt geen bijtelling.'}`}</div></div>
+  <div class="hero" style="margin-top:14px"><div class="lbl">Privékilometers ${year}</div><div class="odo num">${fmt(pri)}<small>van ${fmt(lim)} km</small></div>
+  <div class="track" style="height:10px;border-radius:5px;margin-top:10px"><i class="${lvl(pri,lim)}" style="width:${pctOf(pri,lim)}%"></i></div>
+  <div class="from" style="margin:10px 0 0">${pri>lim?`De grens van ${fmt(lim)} km is overschreden. Dan is bijtelling van toepassing: overleg met je werkgever.`:`Nog ${fmt(lim-pri)} km over. ${rt?`Naar rato: de auto staat ${mnd(rt.maanden)} van de 12 maanden van ${year} ter beschikking, dus ${mnd(rt.maanden)}/12 × 500 km.`:'Onder de 500 km privé per jaar geldt geen bijtelling.'}`}</div></div>
   <div class="big3"><div><b class="num">${fmt(s.zak)}</b><span>km zakelijk</span></div><div><b class="num">${fmt(s.tot)}</b><span>km totaal</span></div><div><b class="num">${fmt(list.length)}</b><span>ritten</span></div></div>
   <div class="hdr">Controle</div><div class="group">
    <div class="cell">${gaps||open?BAD('red'):OK}<span class="grow">${gaps?`${gaps} ${gaps===1?'rit sluit':'ritten sluiten'} niet aan op de vorige kilometerstand`:open?'Er staat nog een rit open':'Kilometerstanden sluiten op elkaar aan'}</span></div>
@@ -583,7 +591,7 @@ function quickRoutes(){
 const HEAD=['Datum','Rit-nr','Beginstand kilometerteller','Eindstand kilometerteller','Aantal kilometers','Beginadres rit','Eindadres rit','Afwijkende route','Karakter van de rit','Bijzonderheden'];
 function table(y){const list=inYear(annotated(),y);const s=stats(list);const c=S.car;
   const rows=list.map(r=>[nlDate(r.datum),r.nr,r.begin??'',r.eind??'',r.km??'',r.van||'',r.naar||'',r.route||'',r.karakter==='prive'?'Privé':'Zakelijk',[r.omrij?`Privé-omrijkilometers: ${r.omrij}`:'',r.bijz||'',r.eind==null?'Rit nog niet afgerond':''].filter(Boolean).join('. ')]);
-  return[['Naam',c.naam||'','','Burgerservicenummer',''],['Merk auto',c.merk||'','Type auto',c.type||'','Kenteken',c.kenteken||'','Ter beschikking sinds',nlDate(c.sinds),'Ter beschikking tot',nlDate(c.tot)],[],HEAD,...rows,[],['Totaal zakelijke kilometers',s.zak],['Totaal privékilometers',s.pri],['Totaal kilometers',s.tot],...(rato(y)?[['Toegestane privékilometers naar rato',limitFor(y)]]:[])]}
+  return[['Naam',c.naam||'','','Burgerservicenummer',''],['Merk auto',c.merk||'','Type auto',c.type||'','Kenteken',c.kenteken||'','Ter beschikking sinds',nlDate(c.sinds),'Ter beschikking tot',nlDate(c.tot)],[],HEAD,...rows,[],['Totaal zakelijke kilometers',s.zak],['Totaal privékilometers',s.pri],['Totaal kilometers',s.tot],...(rato(y)?[['Privékilometers in de periode ter beschikking',priFor(list,y)],['Toegestane privékilometers naar rato',limitFor(y)]]:[])]}
 // Cellen die met = + - @ beginnen kan Excel als formule uitvoeren; zet er een apostrof voor (getallen blijven getallen).
 const safeCell=v=>typeof v==='number'?String(v):(s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s)(String(v));
 const q=v=>{v=safeCell(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};

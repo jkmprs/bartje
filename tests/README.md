@@ -14,7 +14,7 @@ Een eigen Chrome gebruiken kan met `CHROME=/pad/naar/chrome`. Een andere poort m
 |---|---|
 | `test_privacy.py` | Offline installatie, plekken herkennen zonder netwerk, export tegen formules (`=HYPERLINK`), kwaadaardige back-up, welke verzoeken de app doet en naar welke hosts, CSP-meldingen |
 | `test_ritlog.py` | Ritlog inlezen: vaste adressen binnen de straal, korte stops samenvoegen, datum als ISO of in het Nederlands of Engels, nieuwe plekken leren, niet dubbel inlezen, back-up met concepten, vaste routes |
-| `test_naar_rato.py` | Privégrens naar rato: 1 okt geeft 125 km, 15 mrt 397 km, tot 31 mei 208 km, plus de regel in de export |
+| `test_naar_rato.py` | Privégrens naar rato: 1 okt geeft 125 km, 15 mrt 397 km, ingeleverd op 1 juni 208 km (de inleverdatum telt niet mee), alleen privékilometers binnen de periode, plus de regel in de export |
 | `test_update.py` | Een nieuwe versie (`CACHE` hoger in `sw.js`) komt bij openen binnen, de open rit blijft staan |
 | `screenshots.py` | Maakt de afbeeldingen in `docs/` opnieuw |
 | `make_photos.py` | Maakt de nagemaakte dashboardfoto's in `photos/` (met verzonnen tijd en GPS) |
