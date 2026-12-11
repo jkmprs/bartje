@@ -27,7 +27,7 @@ async def main():
         await pg.fill('#sf input[name=adres]','Voorbeeldstraat 12, 1234 AB Dorp'); await pg.click('[data-loc=adres]'); await pg.wait_for_timeout(600); await pg.click('#sdone'); await pg.wait_for_timeout(500)
         await pg.click('[data-act=addfav]'); await pg.wait_for_timeout(400)
         await pg.fill('#sf input[name=label]','Kantoor'); await pg.fill('#sf input[name=adres]','Werkweg 5, 2345 CD Stad'); await pg.click('#sdone'); await pg.wait_for_timeout(500)
-        favs=await pg.evaluate("new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get('favs');t.onsuccess=()=>r(t.result)}})")
+        favs=await kv(pg,'favs')
         print('B. vaste adressen:',[(f['label'],f['lat'] is not None) for f in favs])
         check([(f['label'],f['lat'] is not None) for f in favs]==[('Thuis',True),('Kantoor',False)],'Thuis met locatie, Kantoor zonder')
         # dag aan foto's
@@ -39,7 +39,7 @@ async def main():
         ins=await pg.query_selector_all('input.a[data-stop]')
         await ins[1].fill('Klantlaan 40, 3456 EF Plaats'); await ins[2].fill('Werkweg 5, 2345 CD Stad')
         await pg.click('#sf button[type=submit]'); await pg.wait_for_timeout(800)
-        places=await pg.evaluate("new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get('places');t.onsuccess=()=>r(t.result)}})")
+        places=await kv(pg,'places')
         print('D. geleerde plekken:',[(x['adres'],x['n']) for x in places])
         # geleerde plek herkennen bij een nieuwe foto op die plek
         await ctx.set_geolocation({'latitude':WW[0]+0.0004,'longitude':WW[1]})

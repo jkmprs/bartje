@@ -43,7 +43,7 @@ async def main():
         for v,exp in [('25000','25000'),('abc',''),('9999999','')]:
             open(str(OUT/'bud.json'),'w').write(json.dumps({'app':'bartje','gemaakt':'2026-12-10T10:00:00Z','car':{'naam':'Test','budget':v},'rides':[]}))
             await pg.click('.tabbar [data-tab=inst]'); await pg.set_input_files('#restoreFile',str(OUT/'bud.json')); await pg.wait_for_timeout(400); await pg.click('.alert button.d'); await pg.wait_for_timeout(500)
-            car=await pg.evaluate("new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get('car');t.onsuccess=()=>r(t.result)}})")
+            car=await kv(pg,'car')
             check(car.get('budget','')==exp,f'back-up met budget {v!r} geeft {exp!r}')
         print('hosts:',hosts,'| fouten:',errs)
         check(hosts=={'localhost:8765'} and not errs,'geen andere hosts en geen paginafouten')

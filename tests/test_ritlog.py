@@ -44,8 +44,6 @@ stop;2026-12-15T09:00:00+01:00;52,1512;5,3000;zakelijk
 start;2026-12-16T08:00:00+01:00;52,3715;4,8900;onzin
 stop;2026-12-16T09:00:00+01:00;52,1512;5,3000
 """
-KV="k=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result)}})"
-RIDES="()=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('rides').objectStore('rides').getAll();t.onsuccess=()=>r(t.result)}})"
 async def main():
     open(str(OUT/'ritlog.txt'),'w').write(LOGTXT)
     async with async_playwright() as p:

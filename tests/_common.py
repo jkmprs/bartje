@@ -51,3 +51,9 @@ async def dismiss(pg,timeout=3000):
     try: await pg.wait_for_selector('.alert',timeout=timeout)
     except Exception: return False
     await pg.click('.alert button:not(.p)'); await pg.wait_for_timeout(200); return True
+
+# Opslag van de app uitlezen (IndexedDB 'rittenregistratie'): kv(pg,'car') en rides(pg).
+KV="k=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result)}})"
+RIDES="()=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('rides').objectStore('rides').getAll();t.onsuccess=()=>r(t.result)}})"
+async def kv(pg,k): return await pg.evaluate(KV,k)
+async def rides(pg): return await pg.evaluate(RIDES)

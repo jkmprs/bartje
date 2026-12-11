@@ -10,7 +10,6 @@ SEED=f"""new Promise(r=>{{const q=indexedDB.open('rittenregistratie');q.onsucces
  R.put({{id:'o2',datum:'2026-05-04',karakter:'prive',begin:1100,eind:1200,van:'',naar:'',route:'',omrij:0,bijz:''}});
  t.objectStore('kv').put({{naam:'Test Gebruiker',merk:'Merk',type:'Oud',kenteken:'XX-111-X',sinds:'2026-01-01',naarRato:'1'}},'car');
  t.objectStore('kv').put({{lastBackup:new Date().toISOString(),changes:0}},'meta');t.oncomplete=()=>r(1)}}}})"""
-KV="k=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result)}})"
 async def main():
     async with async_playwright() as p:
         b=await launch(p)
@@ -52,8 +51,8 @@ async def main():
         await pg.fill('#sf input[name=van]',A); await pg.fill('#sf input[name=naar]',B); await pg.click('#sdone'); await pg.wait_for_timeout(300)
         check('overlappen' in await pg.inner_text('#serr'),'overlap binnen de nieuwe auto gemeld')
         await pg.fill('#sf input[name=datum]','2026-04-01'); await pg.fill('#sf input[name=begin]','60'); await pg.fill('#sf input[name=eind]','70'); await pg.click('#sdone'); await pg.wait_for_timeout(500)
-        rides=await pg.evaluate("()=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('rides').objectStore('rides').getAll();t.onsuccess=()=>r(t.result)}})")
-        check(any(r['datum']=='2026-04-01' and r['begin']==60 for r in rides),'zelfde standen bij de oude auto: geen overlap met de nieuwe, rit bewaard')
+        rs=await rides(pg)
+        check(any(r['datum']=='2026-04-01' and r['begin']==60 for r in rs),'zelfde standen bij de oude auto: geen overlap met de nieuwe, rit bewaard')
         # 4. Overzicht: privégrens over beide auto's, export per auto
         await pg.click('.tabbar [data-tab=overzicht]'); await pg.wait_for_timeout(300)
         ov=await pg.inner_text('#ov'); print('4. export:',[l for l in ov.split('\n') if l.startswith('Deel')])
@@ -85,7 +84,7 @@ async def main():
         old=dict(data); old.pop('autos'); old['versie']=4
         open(str(OUT/'autos_oud.json'),'w').write(json.dumps(old))
         await pg.set_input_files('#restoreFile',str(OUT/'autos_oud.json')); await pg.wait_for_timeout(400); await pg.click('.alert button.d'); await pg.wait_for_timeout(600)
-        check(await pg.evaluate(KV,'autos')==[] and len(await pg.evaluate("()=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('rides').objectStore('rides').getAll();t.onsuccess=()=>r(t.result)}})"))==4,'oude back-up zonder auto\'s werkt')
+        check(await pg.evaluate(KV,'autos')==[] and len(await rides(pg))==4,'oude back-up zonder auto\'s werkt')
         # 7. verwijderen: ritten blijven, horen bij de huidige auto (dan wel een gat)
         await pg.set_input_files('#restoreFile',str(OUT/'autos.json')); await pg.wait_for_timeout(400); await pg.click('.alert button.d'); await pg.wait_for_timeout(600)
         await pg.click('[data-autoedit]'); await pg.wait_for_timeout(400); await pg.click('[data-act=delauto]'); await pg.wait_for_timeout(300); await pg.click('.alert button.d'); await pg.wait_for_timeout(500)

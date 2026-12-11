@@ -8,7 +8,6 @@ KLANT='Klantlaan 40, 3456 EF Plaats'
 LOGTXT="""start;2026-12-10T08:00:00+01:00;52,1000;5,2000
 stop;2026-12-10T08:45:00+01:00;52,2000;5,3000
 """
-KV="k=>new Promise(r=>{const q=indexedDB.open('rittenregistratie');q.onsuccess=()=>{const t=q.result.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>r(t.result)}})"
 async def main():
     open(str(OUT/'ritlog_online.txt'),'w').write(LOGTXT)
     async with async_playwright() as p:

@@ -5,6 +5,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ymd(new Date());
+const nlLong=(v,jaar)=>new Date(v).toLocaleDateString('nl-NL',{day:'numeric',month:'long',...(jaar?{year:'numeric'}:{})});
 const nlDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'-'+m+'-'+y};
 const fmt=n=>n==null||n===''?'':Number(n).toLocaleString('nl-NL');
 const toInt=v=>{const s=String(v??'').replace(/[^\d]/g,'');return s===''?null:parseInt(s,10)};
@@ -42,10 +43,12 @@ let tab='ritten',year=new Date().getFullYear(),limit=150,sheet=null;
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 
 async function persist(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(e){}}
-async function saveRides(list){await DB.putMany(list);for(const r of list){const i=S.rides.findIndex(x=>x.id===r.id);i<0?S.rides.push(r):S.rides[i]=r}S.meta.changes=(S.meta.changes||0)+list.length;await DB.set('meta',S.meta);persist();render()}
+async function saveRides(list){await DB.putMany(list);for(const r of list){const i=S.rides.findIndex(x=>x.id===r.id);i<0?S.rides.push(r):S.rides[i]=r}await noteChange(list.length);persist();render()}
 const saveRide=r=>saveRides([r]);
-async function removeRide(id){await DB.del(id);S.rides=S.rides.filter(x=>x.id!==id);S.meta.changes=(S.meta.changes||0)+1;await DB.set('meta',S.meta);render()}
+async function removeRide(id){await DB.del(id);S.rides=S.rides.filter(x=>x.id!==id);await noteChange();render()}
 async function setKV(k,v){S[k]=v;await DB.set(k,v)}
+// Telt wijzigingen sinds de laatste back-up; de herinnering en Jaar afsluiten kijken daarnaar.
+async function noteChange(n=1){S.meta.changes=(S.meta.changes||0)+n;await DB.set('meta',S.meta)}
 
 /* ---------- berekeningen ---------- */
 const sorted=()=>S.rides.slice().sort((a,b)=>a.datum<b.datum?-1:a.datum>b.datum?1:(a.begin??0)-(b.begin??0));
@@ -138,13 +141,15 @@ function quickHTML(){const q=quickRoutes();return q.length?`<div class="quick"><
 // Een gedeeltelijke maand telt naar het aantal dagen in die maand. Afgerond naar beneden, dan zit je nooit te ruim.
 // Alleen privékilometers binnen de periode tellen mee: na een wisseling van werkgever niet die van de oude auto.
 // Als optie: wie halverwege het jaar alleen van auto wisselt, laat naar rato uit en telt met 500 km over het hele jaar.
+// Eerste en laatste dag in jaar y tussen sinds en tot; "tot" is de inleverdatum en telt niet mee.
+function carSpan(y,sinds,tot){
+  let a=new Date(y,0,1),b=new Date(y,11,31);
+  if(isDate(sinds)){const d=dayOf(sinds);if(d>a)a=d}
+  if(isDate(tot)){const d=dayOf(tot);d.setDate(d.getDate()-1);if(d<b)b=d}
+  return{a,b}}
 function period(y){
   const c=S.car;if(!c.naarRato)return null;
-  let a=new Date(y,0,1),b=new Date(y,11,31);
-  const s0=isDate(c.ratoSinds)?c.ratoSinds:c.sinds;  // na een nieuwe auto bij dezelfde werkgever: de oude startdatum
-  if(isDate(s0)){const d=dayOf(s0);if(d>a)a=d}
-  if(isDate(c.tot)){const d=dayOf(c.tot);d.setDate(d.getDate()-1);if(d<b)b=d}
-  return{a,b}}
+  return carSpan(y,isDate(c.ratoSinds)?c.ratoSinds:c.sinds,c.tot)}  // na een nieuwe auto bij dezelfde werkgever: de oude startdatum
 function rato(y){
   const p=period(y);if(!p)return null;
   let m=0;for(let i=0;i<12;i++){const dim=new Date(y,i+1,0).getDate();const s0=new Date(y,i,1),e0=new Date(y,i,dim);
@@ -155,12 +160,10 @@ function priFor(list,y){const p=period(y);return stats(p?list.filter(r=>{const d
 /* ---------- kilometerbudget (lease), optioneel ---------- */
 // Het aantal kilometers per jaar uit je leasecontract. Bartje rekent alleen op dit toestel uit of je op dit tempo
 // binnen blijft. Per kalenderjaar, binnen de periode dat de auto ter beschikking staat ("tot" telt niet mee).
-const budgetKm=()=>{const n=toInt(S.car.budget);return n&&n>=1000&&n<=500000?n:null};
+const budgetOf=v=>{const n=toInt(v);return n&&n>=1000&&n<=500000?n:null};  // geldig budget of null
+const budgetKm=()=>budgetOf(S.car.budget);
 function budgetFor(y,tot,now=new Date()){
-  const b=budgetKm();if(!b)return null;const c=S.car;
-  let a=new Date(y,0,1),e=new Date(y,11,31);
-  if(isDate(c.sinds)){const d=dayOf(c.sinds);if(d>a)a=d}
-  if(isDate(c.tot)){const d=dayOf(c.tot);d.setDate(d.getDate()-1);if(d<e)e=d}
+  const b=budgetKm();if(!b)return null;const{a,b:e}=carSpan(y,S.car.sinds,S.car.tot);
   const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   if(e<a||t<a)return{b,tot,wait:true};
   if(t>e)return{b,tot,done:true};
@@ -195,7 +198,7 @@ function renderRitten(){
   const lastPlace=last&&last.naar?(favByAddr(last.naar)?.label||last.naar.split(',').pop().trim().replace(/^\d{4}\s?[A-Z]{2}\s/,'')):'';
   $('#hero').innerHTML=o
     ?`<div class="live"><span class="dot"></span>Onderweg sinds ${esc(hhmm(o.start))||'vandaag'}</div><div class="odo num">${fmt(o.begin)}<small>km</small></div><div class="from">Beginstand · vanaf ${ofav&&ofav.label?esc(ofav.label)+', ':''}${esc(o.van||'onbekend adres')}</div><button class="btn-big" type="button" data-act="finish">Rit afronden</button><div class="btn-row"><button class="btn-big gray" type="button" data-act="cam">${CAM}Met foto</button><button class="btn-big gray" type="button" data-ride="${esc(o.id)}" data-edit="1">Wijzig vertrek</button></div>${meterHTML(pri)}`
-    :`<div class="lbl">Kilometerstand</div><div class="odo num">${last?fmt(last.eind):'0'}<small>km</small></div><div class="from">${last?'Na je laatste rit op '+dayOf(last.datum).getDate()+' '+MK[+last.datum.slice(5,7)-1]+(lastPlace?', naar '+esc(lastPlace):''):'Nog geen ritten. Start je eerste rit, of maak een foto van het dashboard.'}</div><button class="btn-big" type="button" data-act="start">Rit starten</button><div class="btn-row"><button class="btn-big gray" type="button" data-act="cam">${CAM}Met foto</button><button class="btn-big gray" type="button" data-act="new">Achteraf invoeren</button></div>${quickHTML()}${meterHTML(pri)}`;
+    :`<div class="lbl">Kilometerstand</div><div class="odo num">${last?fmt(last.eind):'–'}<small>km</small></div><div class="from">${last?'Na je laatste rit op '+dayOf(last.datum).getDate()+' '+MK[+last.datum.slice(5,7)-1]+(lastPlace?', naar '+esc(lastPlace):''):(S.autos||[]).length&&S.rides.length?`Nog geen ritten met ${esc(S.car.kenteken||'deze auto')}. Start de eerste rit met de stand van deze auto, of maak een foto van het dashboard.`:'Nog geen ritten. Start je eerste rit, of maak een foto van het dashboard.'}</div><button class="btn-big" type="button" data-act="start">Rit starten</button><div class="btn-row"><button class="btn-big gray" type="button" data-act="cam">${CAM}Met foto</button><button class="btn-big gray" type="button" data-act="new">Achteraf invoeren</button></div>${quickHTML()}${meterHTML(pri)}`;
   const all=annotated().reverse();
   if(!all.length){$('#list').innerHTML='<p class="empty">Je ritten verschijnen hier, per maand.</p>';return}
   const shown=all.slice(0,limit);const groups=[];
@@ -231,12 +234,12 @@ function renderOverzicht(){
   ${budgetHTML(year,stats(list.filter(r=>r.auto==='cur')).tot)}
   <div class="big3"><div><b class="num">${fmt(s.zak)}</b><span>km zakelijk</span></div><div><b class="num">${fmt(s.tot)}</b><span>km totaal</span></div><div><b class="num">${fmt(list.length)}</b><span>ritten</span></div></div>
   <div class="hdr">${closing?'Jaar afsluiten':'Controle'}</div><div class="group">
-   <div class="cell">${gaps||open?BAD('red'):OK}<span class="grow">${gaps?`${gaps} ${gaps===1?'rit sluit':'ritten sluiten'} niet aan op de vorige kilometerstand`:open?'Er staat nog een rit open':'Kilometerstanden sluiten op elkaar aan'}</span>${firstGap?(firstGap.gap>0?`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-gap="${esc(firstGap.id)}">Gat opvullen</button>`:`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-ride="${esc(firstGap.id)}">Bekijk</button>`):''}</div>
-   <div class="cell">${noAddr.length?BAD('orange'):OK}<span class="grow">${noAddr.length?`${noAddr.length} ${noAddr.length===1?'zakelijke rit mist':'zakelijke ritten missen'} een begin- of eindadres`:'Zakelijke ritten hebben begin- en eindadres'}</span>${noAddr.length?`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-ride="${esc(noAddr[0].id)}">Aanvullen</button>`:''}</div>
-   ${S.drafts.length?`<div class="cell">${BAD('orange')}<span class="grow">${S.drafts.length} ${S.drafts.length===1?'rit':'ritten'} uit de ritlog nog controleren</span><button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-tab="ritten">Bekijk</button></div>`:''}
-   <div class="cell">${missing.length?BAD('orange'):OK}<span class="grow">${missing.length?'Gegevens van auto of bestuurder ontbreken':'Gegevens van auto en bestuurder compleet'}</span>${missing.length?`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-tab="inst">Aanvullen</button>`:''}</div>
-   ${closing?`<div class="cell">${exported?OK:BAD('orange')}<span class="grow">${exported?`Export van ${year} gedeeld op ${new Date(exported).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}`:`Nog geen export van ${year} bewaard`}</span>${exported?'':`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-act="pdf">PDF</button>`}</div>
-   <div class="cell">${backedUp?OK:BAD('orange')}<span class="grow">${backedUp?'Back-up bevat alle wijzigingen':'Wijzigingen nog niet in een back-up'}</span>${backedUp?'':`<button type="button" class="chip" style="background:var(--fill);color:var(--tint)" data-act="backup">Back-up</button>`}</div>`:''}
+   <div class="cell">${gaps||open?BAD('red'):OK}<span class="grow">${gaps?`${gaps} ${gaps===1?'rit sluit':'ritten sluiten'} niet aan op de vorige kilometerstand`:open?'Er staat nog een rit open':'Kilometerstanden sluiten op elkaar aan'}</span>${firstGap?(firstGap.gap>0?`<button type="button" class="chip act" data-gap="${esc(firstGap.id)}">Gat opvullen</button>`:`<button type="button" class="chip act" data-ride="${esc(firstGap.id)}">Bekijk</button>`):''}</div>
+   <div class="cell">${noAddr.length?BAD('orange'):OK}<span class="grow">${noAddr.length?`${noAddr.length} ${noAddr.length===1?'zakelijke rit mist':'zakelijke ritten missen'} een begin- of eindadres`:'Zakelijke ritten hebben begin- en eindadres'}</span>${noAddr.length?`<button type="button" class="chip act" data-ride="${esc(noAddr[0].id)}">Aanvullen</button>`:''}</div>
+   ${S.drafts.length?`<div class="cell">${BAD('orange')}<span class="grow">${S.drafts.length} ${S.drafts.length===1?'rit':'ritten'} uit de ritlog nog controleren</span><button type="button" class="chip act" data-tab="ritten">Bekijk</button></div>`:''}
+   <div class="cell">${missing.length?BAD('orange'):OK}<span class="grow">${missing.length?'Gegevens van auto of bestuurder ontbreken':'Gegevens van auto en bestuurder compleet'}</span>${missing.length?`<button type="button" class="chip act" data-tab="inst">Aanvullen</button>`:''}</div>
+   ${closing?`<div class="cell">${exported?OK:BAD('orange')}<span class="grow">${exported?`Export van ${year} gedeeld op ${nlLong(exported,1)}`:`Nog geen export van ${year} bewaard`}</span>${exported?'':`<button type="button" class="chip act" data-act="pdf">PDF</button>`}</div>
+   <div class="cell">${backedUp?OK:BAD('orange')}<span class="grow">${backedUp?'Back-up bevat alle wijzigingen':'Wijzigingen nog niet in een back-up'}</span>${backedUp?'':`<button type="button" class="chip act" data-act="backup">Back-up</button>`}</div>`:''}
   </div>
   ${months.length?`<div class="hdr">Per maand <span style="color:var(--sec);font-weight:400">· zakelijk en <span style="color:var(--orange)">privé</span></span></div><div class="group">${months.map(x=>`<div class="cell mrow"><span>${MND[x.m]}</span><span class="mbar" aria-hidden="true"><i style="width:${x.zak/max*100}%"></i><i class="p" style="width:${x.pri/max*100}%"></i></span><span class="num" style="white-space:nowrap">${fmt(x.tot)} km</span></div>`).join('')}</div>`:'<p class="empty">Geen ritten in '+year+'.</p>'}
   <div class="hdr">Export</div><div class="group">
@@ -267,15 +270,15 @@ function renderInst(){
   $('#favList').innerHTML=S.favs.map(f=>`<button class="cell" type="button" data-fav="${esc(f.id)}"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;background:${isHome(f)?'var(--indigo)':'var(--tint)'}">${isHome(f)?HOUSE:PIN}</span><span class="grow"><span style="display:block">${esc(f.label||f.adres)}</span><span style="font-size:13px;color:var(--sec)">${esc(f.adres)}${f.karakter?' · '+(f.karakter==='prive'?'privé':'zakelijk'):''}${f.lat==null?' · locatie onbekend':' · binnen '+straalVan(f)+' m'}</span></span>${CHEV}</button>`).join('')+
    (hasHome?'':`<button class="cell tint" type="button" data-act="addhome">Thuisadres instellen</button>`)+`<button class="cell tint" type="button" data-act="addfav">Adres toevoegen</button>`;
   const lb=S.meta.lastBackup;
-  $('#backupBox').innerHTML=`<div class="cell"><span class="grow">Laatste back-up</span><span class="val">${lb?new Date(lb).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}):'Nog nooit'}</span></div>
+  $('#backupBox').innerHTML=`<div class="cell"><span class="grow">Laatste back-up</span><span class="val">${lb?nlLong(lb,1):'Nog nooit'}</span></div>
    <button class="cell tint" type="button" data-act="backup">Maak nu een back-up</button>
    <button class="cell tint" type="button" data-act="restore">Zet een back-up terug</button>`;
   const ml=$('#menuLog');if(ml)ml.hidden=!S.meta.ritlogGelezen;
-  const rl=$('#logVal');if(rl)rl.textContent=S.meta.ritlogGelezen?new Date(S.meta.ritlogGelezen).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
+  const rl=$('#logVal');if(rl)rl.textContent=S.meta.ritlogGelezen?nlLong(S.meta.ritlogGelezen):'Nog niet';
   const sw=$('#onlineSw');if(sw)sw.checked=online();const pt=$('#privTitle');if(pt)pt.textContent=online()?'Er gaat bijna niets naar buiten':'Er gaat niets naar buiten';
   renderTips();
   const ab=$('#autoBox');if(ab)ab.innerHTML=autosSorted().reverse().map(a=>`<button class="cell" type="button" data-autoedit="${esc(a.id)}"><span class="grow">${esc(autoLabel(a))}</span><span class="val">${a.sinds?nlDate(a.sinds)+' tot ':'tot '}${nlDate(a.tot)}</span>${CHEV}</button>`).join('')+`<button class="cell tint" type="button" data-act="newcar">Nieuwe auto</button>`;
-  const lu=S.meta.lastUpdateCheck;const uv=$('#updVal');if(uv)uv.textContent=lu?new Date(lu).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
+  const lu=S.meta.lastUpdateCheck;const uv=$('#updVal');if(uv)uv.textContent=lu?nlLong(lu):'Nog niet';
 }
 function fillCar(){for(const el of document.querySelectorAll('#carForm input,#budgetForm input')){if(el.type==='checkbox')el.checked=!!S.car[el.name];else el.value=el.name==='budget'&&S.car.budget?fmt(+S.car.budget):S.car[el.name]||''}}
 function renderTop(){const t={ritten:'Ritten',overzicht:'Overzicht',inst:'Instellingen'}[tab];$('#tbTitle').textContent=t;
@@ -430,14 +433,14 @@ async function submitSheet(){
     const ratoSinds=S.car.naarRato&&val('werkgever')!=='nieuw'?(S.car.ratoSinds||S.car.sinds||''):'';
     await setKV('autos',[...(S.autos||[]),old]);
     await setKV('car',{...S.car,merk:val('merk'),type:val('type'),kenteken:val('kenteken').toUpperCase(),sinds:d,tot:'',budget:'',ratoSinds});
-    S.meta.changes=(S.meta.changes||0)+1;await DB.set('meta',S.meta);closeSheet();fillCar();render();return toast(`Nieuwe auto vanaf ${nlDate(d)}`)}
+    await noteChange();closeSheet();fillCar();render();return toast(`Nieuwe auto vanaf ${nlDate(d)}`)}
   if(m==='auto'){
     const sinds=val('sinds'),tot=val('tot');if(!isDate(tot))return fail('Vul de datum in waarop je deze auto inleverde.');
     if(sinds&&(!isDate(sinds)||sinds>=tot))return fail('"Sinds" moet voor "tot" liggen.');
     if(isDate(S.car.sinds)&&tot>S.car.sinds)return fail(`"Tot" mag niet na de start van je huidige auto liggen (${nlDate(S.car.sinds)}).`);
     if((S.autos||[]).some(a=>a.id!==sheet.id&&a.tot===tot))return fail('Een andere eerdere auto heeft dezelfde datum "tot".');
     await setKV('autos',(S.autos||[]).map(a=>a.id===sheet.id?{...a,merk:val('merk'),type:val('type'),kenteken:val('kenteken').toUpperCase(),sinds,tot}:a));
-    S.meta.changes=(S.meta.changes||0)+1;await DB.set('meta',S.meta);closeSheet();render();return toast('Auto bewaard')}
+    await noteChange();closeSheet();render();return toast('Auto bewaard')}
   const o=openRide(),last=lastDone();
   if(m==='start'){
     const begin=toInt(val('begin'));if(begin==null)return fail('Vul de kilometerstand bij vertrek in.');
@@ -741,9 +744,7 @@ async function exportPdf(id=autosIn(year)[0]){
     cols:PDF_HEAD.map((label,i)=>({label,w:W[i],align:A[i]})),rows,
     totals:totalsFor(list,year,id).map(([a,b])=>[a,fmt(b)+' km']),
     footer:`Rittenregistratie ${c.kenteken||''} ${year} · gemaakt met Bartje op ${nlDate(today())}`.replace('  ',' ')});
-  const ok=await shareFile(new File([blob],`Rittenregistratie ${k} ${year}.pdf`,{type:'application/pdf'}));if(ok)await markExport(year);
-  const lb=S.meta.lastBackup?new Date(S.meta.lastBackup):null;
-  if(ok&&S.rides.length&&(!lb||S.meta.changes)){if(await ask('Ook een back-up maken?','Dan staat er meteen een actuele kopie van al je ritten in iCloud Drive.',[['Niet nu',''],['Back-up maken','p']])===1)backup()}}
+  await afterExport(await shareFile(new File([blob],`Rittenregistratie ${k} ${year}.pdf`,{type:'application/pdf'})))}
 // Cellen die met = + - @ beginnen kan Excel als formule uitvoeren; zet er een apostrof voor (getallen blijven getallen).
 const safeCell=v=>typeof v==='number'?String(v):(s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s)(String(v));
 const q=v=>{v=safeCell(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -752,9 +753,11 @@ async function shareFile(file){
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}
 async function markExport(y){S.meta.export={...(S.meta.export||{}),[y]:new Date().toISOString()};await DB.set('meta',S.meta);renderOverzicht()}
 async function exportYear(id=autosIn(year)[0]){const csv='﻿'+table(year,id).map(r=>r.map(q).join(';')).join('\r\n');const k=(carFor(id).kenteken||'auto').replace(/[^\w-]/g,'');
-  const ok=await shareFile(new File([csv],`Rittenregistratie ${k} ${year}.csv`,{type:'text/csv'}));if(ok)await markExport(year);
-  const lb=S.meta.lastBackup?new Date(S.meta.lastBackup):null;
-  if(ok&&S.rides.length&&(!lb||S.meta.changes)){if(await ask('Ook een back-up maken?','Dan staat er meteen een actuele kopie van al je ritten in iCloud Drive.',[['Niet nu',''],['Back-up maken','p']])===1)backup()}}
+  await afterExport(await shareFile(new File([csv],`Rittenregistratie ${k} ${year}.csv`,{type:'text/csv'})))}
+// Na een gedeelde export: vastleggen voor Jaar afsluiten en een back-up aanbieden als die niet actueel is.
+async function afterExport(ok){
+  if(!ok)return;await markExport(year);
+  if(S.rides.length&&(!S.meta.lastBackup||S.meta.changes)&&await ask('Ook een back-up maken?','Dan staat er meteen een actuele kopie van al je ritten in iCloud Drive.',[['Niet nu',''],['Back-up maken','p']])===1)backup()}
 async function copyTable(id=autosIn(year)[0]){const t=table(year,id).map(r=>r.map(v=>safeCell(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Tabel gekopieerd')}catch(e){toast('Kopiëren lukte niet')}}
 async function backup(){const data={app:'bartje',versie:5,gemaakt:new Date().toISOString(),car:S.car,autos:S.autos||[],favs:S.favs,places:S.places,rides:S.rides,drafts:S.drafts,ritlogTot:S.meta.ritlogTot||null};
   const ok=await shareFile(new File([JSON.stringify(data,null,1)],`Bartje back-up ${(S.car.kenteken||'').replace(/[^\w-]/g,'')} ${today()}.json`.replace('  ',' '),{type:'application/json'}));
@@ -765,8 +768,8 @@ async function restore(file){
   const ok=await ask('Back-up terugzetten?',`Je ${S.rides.length} huidige ritten worden vervangen door ${d.rides.length} ritten uit de back-up van ${new Date(d.gemaakt).toLocaleDateString('nl-NL')}.`,[['Annuleer',''],['Vervang','d']]);
   if(ok!==1)return;
   const rides=d.rides.map(cleanRide).filter(Boolean);
-  const car={};for(const k of['naam','merk','type','kenteken'])car[k]=txt(d.car&&d.car[k],80);for(const k of['sinds','tot'])car[k]=isDate(d.car&&d.car[k])?d.car[k]:'';car.naarRato=d.car&&d.car.naarRato?'1':'';car.budget=(n=>n&&n>=1000&&n<=500000?String(n):'')(toInt(d.car&&d.car.budget));car.ratoSinds=isDate(d.car&&d.car.ratoSinds)?d.car.ratoSinds:'';
-  const seen=new Set();const autos=(Array.isArray(d.autos)?d.autos:[]).slice(0,30).map(a=>({id:txt(a&&a.id,40)||newId(),merk:txt(a&&a.merk,80),type:txt(a&&a.type,80),kenteken:txt(a&&a.kenteken,80),sinds:isDate(a&&a.sinds)?a.sinds:'',tot:isDate(a&&a.tot)?a.tot:'',budget:(n=>n&&n>=1000&&n<=500000?String(n):'')(toInt(a&&a.budget))}))
+  const car={};for(const k of['naam','merk','type','kenteken'])car[k]=txt(d.car&&d.car[k],80);for(const k of['sinds','tot'])car[k]=isDate(d.car&&d.car[k])?d.car[k]:'';car.naarRato=d.car&&d.car.naarRato?'1':'';car.budget=String(budgetOf(d.car&&d.car.budget)||'');car.ratoSinds=isDate(d.car&&d.car.ratoSinds)?d.car.ratoSinds:'';
+  const seen=new Set();const autos=(Array.isArray(d.autos)?d.autos:[]).slice(0,30).map(a=>({id:txt(a&&a.id,40)||newId(),merk:txt(a&&a.merk,80),type:txt(a&&a.type,80),kenteken:txt(a&&a.kenteken,80),sinds:isDate(a&&a.sinds)?a.sinds:'',tot:isDate(a&&a.tot)?a.tot:'',budget:String(budgetOf(a&&a.budget)||'')}))
     .filter(a=>a.tot&&(!a.sinds||a.sinds<a.tot)&&!seen.has(a.tot)&&seen.add(a.tot));
   const favs=(Array.isArray(d.favs)?d.favs:[]).slice(0,100).map(f=>({id:txt(f&&f.id,40)||newId(),label:txt(f&&f.label,60),adres:txt(f&&f.adres,200),karakter:['zakelijk','prive'].includes(f&&f.karakter)?f.karakter:'',straal:straalVan(f),lat:num(f&&f.lat),lon:num(f&&f.lon)})).filter(f=>f.adres);
   const places=(Array.isArray(d.places)?d.places:[]).slice(0,500).map(p=>({adres:txt(p&&p.adres,200),lat:num(p&&p.lat),lon:num(p&&p.lon),n:toInt(p&&p.n)||1})).filter(p=>p.adres&&p.lat!=null&&p.lon!=null);
@@ -850,7 +853,7 @@ document.addEventListener('click',async e=>{
   else if(act==='addhome'){openSheet('fav');$('#sf').elements.label.value='Thuis'}
   else if(act==='delride'){const id=sheet.id;if(await ask('Rit verwijderen?','Dit kan niet ongedaan worden gemaakt, behalve met een back-up.',[['Annuleer',''],['Verwijder','d']])===1){closeSheet();await removeRide(id);toast('Rit verwijderd')}}
   else if(act==='newcar')openSheet('newcar');
-  else if(act==='delauto'){const id=sheet.id;if(await ask('Auto verwijderen?','Je ritten blijven staan. Ritten uit de periode van deze auto horen daarna bij de volgende auto.',[['Annuleer',''],['Verwijder','d']])!==1)return;await setKV('autos',(S.autos||[]).filter(a=>a.id!==id));S.meta.changes=(S.meta.changes||0)+1;await DB.set('meta',S.meta);closeSheet();render()}
+  else if(act==='delauto'){const id=sheet.id;if(await ask('Auto verwijderen?','Je ritten blijven staan. Ritten uit de periode van deze auto horen daarna bij de volgende auto.',[['Annuleer',''],['Verwijder','d']])!==1)return;await setKV('autos',(S.autos||[]).filter(a=>a.id!==id));await noteChange();closeSheet();render()}
   else if(act==='delfav'){const id=sheet.id;await setKV('favs',S.favs.filter(f=>f.id!==id));closeSheet();render()}
 });
 $('#sf').addEventListener('input',e=>{const el=e.target;
@@ -862,7 +865,7 @@ $('#sdone').onclick=()=>submitSheet();
 $('#sclose').onclick=closeSheet;$('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#camMenu').hidden)showMenu(false);else if(sheet)closeSheet()}});
 const carChange=async e=>{const el=e.target;let v=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();if(el.name==='kenteken'){v=v.toUpperCase();el.value=v}
-  if(el.name==='budget'){const n=toInt(v);v=n&&n>=1000&&n<=500000?String(n):'';el.value=v?fmt(+v):'';if(n&&!v)toast('Vul een budget tussen 1.000 en 500.000 km in')}
+  if(el.name==='budget'){const n=budgetOf(v);if(toInt(v)&&!n)toast('Vul een budget tussen 1.000 en 500.000 km in');v=n?String(n):'';el.value=n?fmt(n):''}
   await setKV('car',{...S.car,[el.name]:v});renderRitten();renderOverzicht()};
 $('#carForm').addEventListener('change',carChange);$('#budgetForm').addEventListener('change',carChange);
 $('#onlineSw').addEventListener('change',e=>setOnline(e.target.checked));
