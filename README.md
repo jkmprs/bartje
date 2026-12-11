@@ -23,7 +23,7 @@
 - **Een hele dag in één keer.** Kies de dashboardfoto's van een dag uit je fotobibliotheek; de app zet ze op volgorde en maakt er de ritten van.
 - **Volgens het model van de Belastingdienst.** Per rit: datum, ritnummer, begin- en eindstand, begin- en eindadres, afwijkende route, zakelijk of privé, en bijzonderheden zoals privé-omrijkilometers.
 - **Controle terwijl je invult.** De app waarschuwt als kilometerstanden niet op elkaar aansluiten, en houdt bij hoeveel privékilometers je dit jaar hebt gereden ten opzichte van de grens van 500 km.
-- **Export naar Excel** in de opbouw van het model van de Belastingdienst, om te delen met je werkgever of bewaren voor je administratie.
+- **Export naar Excel of PDF** in de opbouw van het model van de Belastingdienst, om te delen met je werkgever of bewaren voor je administratie.
 - **Werkt offline**, ook de fotoherkenning. Handig in een parkeergarage zonder bereik.
 
 ## Installeren
@@ -87,7 +87,7 @@ Verbindt je iPhone alleen met een kabel met CarPlay, zonder Bluetooth, gebruik d
 
 ## Exporteren
 
-In **Overzicht** kies je een jaar en tik je op **Deel als Excel-bestand**. Je kunt het bestand mailen, bewaren in Bestanden of openen in Excel of Numbers. **Kopieer als tabel** zet de gegevens op het klembord om te plakken.
+In **Overzicht** kies je een jaar en tik je op **Deel als Excel-bestand**. Je kunt het bestand mailen, bewaren in Bestanden of openen in Excel of Numbers. **Kopieer als tabel** zet de gegevens op het klembord om te plakken. **Deel als PDF** maakt een nette PDF van het jaar, liggend A4, met dezelfde kolommen en totalen, om te mailen of te printen. De PDF wordt op je iPhone gemaakt; er gaat niets naar buiten. Het vak voor je burgerservicenummer blijft leeg: dat bewaart de app niet.
 
 Bewaar elk jaar een export. De Belastingdienst kan tot zeven jaar terug gegevens opvragen.
 

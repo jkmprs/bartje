@@ -198,6 +198,7 @@ function renderOverzicht(){
   ${months.length?`<div class="hdr">Per maand <span style="color:var(--sec);font-weight:400">· zakelijk en <span style="color:var(--orange)">privé</span></span></div><div class="group">${months.map(x=>`<div class="cell mrow"><span>${MND[x.m]}</span><span class="mbar" aria-hidden="true"><i style="width:${x.zak/max*100}%"></i><i class="p" style="width:${x.pri/max*100}%"></i></span><span class="num" style="white-space:nowrap">${fmt(x.tot)} km</span></div>`).join('')}</div>`:'<p class="empty">Geen ritten in '+year+'.</p>'}
   <div class="hdr">Export</div><div class="group">
    <button class="cell tint" type="button" data-act="export"><span class="grow">Deel ${year} als Excel-bestand</span>${CHEV}</button>
+   <button class="cell tint" type="button" data-act="pdf"><span class="grow">Deel ${year} als PDF</span>${CHEV}</button>
    <button class="cell tint" type="button" data-act="copy"><span class="grow">Kopieer als tabel</span></button>
   </div>
   <p class="ftr">Volgens het model van de Belastingdienst. Bewaar elk jaar een export: de Belastingdienst kan tot zeven jaar terug gegevens opvragen.</p>`;
@@ -641,9 +642,26 @@ function quickRoutes(){
 
 /* ---------- export en back-up ---------- */
 const HEAD=['Datum','Rit-nr','Beginstand kilometerteller','Eindstand kilometerteller','Aantal kilometers','Beginadres rit','Eindadres rit','Afwijkende route','Karakter van de rit','Bijzonderheden'];
-function table(y){const list=inYear(annotated(),y);const s=stats(list);const c=S.car;
-  const rows=list.map(r=>[nlDate(r.datum),r.nr,r.begin??'',r.eind??'',r.km??'',r.van||'',r.naar||'',r.route||'',r.karakter==='prive'?'Privé':'Zakelijk',[r.omrij?`Privé-omrijkilometers: ${r.omrij}`:'',r.bijz||'',r.eind==null?'Rit nog niet afgerond':''].filter(Boolean).join('. ')]);
-  return[['Naam',c.naam||'','','Burgerservicenummer',''],['Merk auto',c.merk||'','Type auto',c.type||'','Kenteken',c.kenteken||'','Ter beschikking sinds',nlDate(c.sinds),'Ter beschikking tot',nlDate(c.tot)],[],HEAD,...rows,[],['Totaal zakelijke kilometers',s.zak],['Totaal privékilometers',s.pri],['Totaal kilometers',s.tot],...(rato(y)?[['Privékilometers in de periode ter beschikking',priFor(list,y)],['Toegestane privékilometers naar rato',limitFor(y)]]:[])]}
+const rowsFor=list=>list.map(r=>[nlDate(r.datum),r.nr,r.begin??'',r.eind??'',r.km??'',r.van||'',r.naar||'',r.route||'',r.karakter==='prive'?'Privé':'Zakelijk',[r.omrij?`Privé-omrijkilometers: ${r.omrij}`:'',r.bijz||'',r.eind==null?'Rit nog niet afgerond':''].filter(Boolean).join('. ')]);
+function totalsFor(list,y){const s=stats(list);return[['Totaal zakelijke kilometers',s.zak],['Totaal privékilometers',s.pri],['Totaal kilometers',s.tot],...(rato(y)?[['Privékilometers in de periode ter beschikking',priFor(list,y)],['Toegestane privékilometers naar rato',limitFor(y)]]:[])]}
+function table(y){const list=inYear(annotated(),y);const c=S.car;
+  return[['Naam',c.naam||'','','Burgerservicenummer',''],['Merk auto',c.merk||'','Type auto',c.type||'','Kenteken',c.kenteken||'','Ter beschikking sinds',nlDate(c.sinds),'Ter beschikking tot',nlDate(c.tot)],[],HEAD,...rowsFor(list),[],...totalsFor(list,y)]}
+// Kopjes zoals HEAD, maar kort genoeg voor de smalle kolommen van een A4.
+const PDF_HEAD=['Datum','Rit','Beginstand km-teller','Eindstand km-teller','Aantal km','Beginadres rit','Eindadres rit','Afwijkende route','Karakter van de rit','Bijzonderheden'];
+// Dezelfde gegevens als PDF, om te mailen of te printen. Het burgerservicenummer bewaart de app niet: dat vak blijft leeg.
+async function exportPdf(){
+  if(!window.RitPDF)return toast('PDF maken lukte niet');
+  const list=inYear(annotated(),year),c=S.car,k=(c.kenteken||'auto').replace(/[^\w-]/g,'');
+  const W=[50,24,52,52,38,142,142,92,50,128],A=['left','right','right','right','right'];
+  const rows=rowsFor(list).map(r=>r.map((v,i)=>i>=2&&i<=4&&typeof v==='number'?fmt(v):String(v)));
+  const blob=RitPDF.report({title:`Rittenregistratie ${year}`,
+    info:[['Naam',c.naam],['Burgerservicenummer',''],['Merk en type',[c.merk,c.type].filter(Boolean).join(' ')],['Kenteken',c.kenteken],['Ter beschikking sinds',nlDate(c.sinds)],['Ter beschikking tot',nlDate(c.tot)]],
+    cols:PDF_HEAD.map((label,i)=>({label,w:W[i],align:A[i]})),rows,
+    totals:totalsFor(list,year).map(([a,b])=>[a,fmt(b)+' km']),
+    footer:`Rittenregistratie ${c.kenteken||''} ${year} · gemaakt met Bartje op ${nlDate(today())}`.replace('  ',' ')});
+  const ok=await shareFile(new File([blob],`Rittenregistratie ${k} ${year}.pdf`,{type:'application/pdf'}));
+  const lb=S.meta.lastBackup?new Date(S.meta.lastBackup):null;
+  if(ok&&S.rides.length&&(!lb||S.meta.changes)){if(await ask('Ook een back-up maken?','Dan staat er meteen een actuele kopie van al je ritten in iCloud Drive.',[['Niet nu',''],['Back-up maken','p']])===1)backup()}}
 // Cellen die met = + - @ beginnen kan Excel als formule uitvoeren; zet er een apostrof voor (getallen blijven getallen).
 const safeCell=v=>typeof v==='number'?String(v):(s=>/^[=+\-@\t\r]/.test(s)?"'"+s:s)(String(v));
 const q=v=>{v=safeCell(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -736,7 +754,7 @@ document.addEventListener('click',async e=>{
   if(act==='start')openSheet('start');else if(act==='finish')openSheet('finish');else if(act==='new')openSheet('new');
   else if(act==='cam')$('#camIn').click();else if(act==='lib')$('#libIn').click();
   else if(act==='more'){limit+=300;renderRitten()}
-  else if(act==='export')exportYear();else if(act==='copy')copyTable();
+  else if(act==='export')exportYear();else if(act==='copy')copyTable();else if(act==='pdf')exportPdf();
   else if(act==='backup')backup();else if(act==='restore')$('#restoreFile').click();
   else if(act==='addfav')openSheet('fav');
   else if(act==='update')checkUpdate();
@@ -782,7 +800,7 @@ async function checkUpdate(){
 /* ---------- offline-status ---------- */
 // "Ja" betekent: alle bestanden van de app, ook de tekstherkenning, staan op deze iPhone.
 // Pas dan kan de website offline worden gehaald zonder dat de app stopt.
-const OFFLINE_FILES=['index.html','app.js','ocr.js','lib/tesseract.min.js','lib/worker.min.js','lib/core/tesseract-core-lstm.wasm.js','lib/core/tesseract-core-simd-lstm.wasm.js','lib/core/tesseract-core-relaxedsimd-lstm.wasm.js','lib/lang/eng.traineddata.gz'];
+const OFFLINE_FILES=['index.html','app.js','ocr.js','pdf.js','lib/tesseract.min.js','lib/worker.min.js','lib/core/tesseract-core-lstm.wasm.js','lib/core/tesseract-core-simd-lstm.wasm.js','lib/core/tesseract-core-relaxedsimd-lstm.wasm.js','lib/lang/eng.traineddata.gz'];
 async function checkOffline(tries=0){
   const el=$('#offlineVal');
   if(!('serviceWorker' in navigator)||!window.caches){el.textContent='Niet mogelijk in deze browser';return}

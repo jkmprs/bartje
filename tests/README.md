@@ -20,6 +20,7 @@ Een eigen Chrome gebruiken kan met `CHROME=/pad/naar/chrome`. Een andere poort m
 | `test_naar_rato.py` | Privégrens naar rato: 1 okt geeft 125 km, 15 mrt 397 km, ingeleverd op 1 juni 208 km (de inleverdatum telt niet mee), alleen privékilometers binnen de periode, plus de regel in de export |
 | `test_online.py` | Online adres opzoeken (PDOK nagebootst, de test gaat niet naar buiten): standaard uit zonder verzoeken, waarschuwing bij aanzetten, adres bij Huidige locatie en in een ritlogconcept, alleen lat/lon in het verzoek, kwaadaardig antwoord blijft tekst, weer uit is weer stil |
 | `test_gat.py` | Gat in de kilometerstand opvullen: voorstel met standen, datum en adressen, soort verplicht kiezen, daarna sluit alles aan |
+| `test_pdf.py` | Export als PDF: geldige opbouw (xref, streamlengtes), meerdere pagina's met kopregel en paginanummers, accenten, haakjes, totalen, geen tekst buiten de pagina |
 | `test_tips.py` | Tips in Instellingen verbergen ("Dit heb ik al gedaan"), blijft verborgen na herladen, terugvinden en weer tonen onder Uitleg en tips |
 | `test_update.py` | Een nieuwe versie (`CACHE` hoger in `sw.js`) komt bij openen binnen, de open rit blijft staan |
 | `screenshots.py` | Maakt de afbeeldingen in `docs/` opnieuw |

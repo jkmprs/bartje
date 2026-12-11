@@ -6,9 +6,9 @@
 // openen, antwoord meestal "niet gewijzigd"). Daarin zitten geen gegevens van de gebruiker; dit gedrag hoort bij
 // de browser en kan de app niet uitzetten.
 // Ritten, adressen en foto's staan hier niet in; die staan alleen in de opslag van de iPhone (IndexedDB).
-const CACHE = 'bartje-v14';
+const CACHE = 'bartje-v15';
 const FILES = [
-  './', 'index.html', 'app.js', 'ocr.js', 'manifest.webmanifest',
+  './', 'index.html', 'app.js', 'ocr.js', 'pdf.js', 'manifest.webmanifest',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'lib/tesseract.min.js', 'lib/worker.min.js',
   'lib/core/tesseract-core-lstm.wasm.js',
