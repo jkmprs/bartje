@@ -142,6 +142,32 @@ function rato(y){
   return{maanden:m,km:Math.floor(500*m/12+1e-9)}}
 // Privékilometers die tegen de grens van jaar y tellen.
 function priFor(list,y){const p=period(y);return stats(p?list.filter(r=>{const d=dayOf(r.datum);return d>=p.a&&d<=p.b}):list).pri}
+/* ---------- kilometerbudget (lease), optioneel ---------- */
+// Het aantal kilometers per jaar uit je leasecontract. Bartje rekent alleen op dit toestel uit of je op dit tempo
+// binnen blijft. Per kalenderjaar, binnen de periode dat de auto ter beschikking staat ("tot" telt niet mee).
+const budgetKm=()=>{const n=toInt(S.car.budget);return n&&n>=1000&&n<=500000?n:null};
+function budgetFor(y,tot,now=new Date()){
+  const b=budgetKm();if(!b)return null;const c=S.car;
+  let a=new Date(y,0,1),e=new Date(y,11,31);
+  if(isDate(c.sinds)){const d=dayOf(c.sinds);if(d>a)a=d}
+  if(isDate(c.tot)){const d=dayOf(c.tot);d.setDate(d.getDate()-1);if(d<e)e=d}
+  const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(e<a||t<a)return{b,tot,wait:true};
+  if(t>e)return{b,tot,done:true};
+  const gone=Math.round((t-a)/864e5)+1,all=Math.round((e-a)/864e5)+1;
+  if(gone<14||!tot)return{b,tot,wait:true};
+  const prog=Math.round(tot/gone*all),weeks=(all-gone)/7;
+  return{b,tot,prog,perWeek:weeks>0&&b>tot?Math.round((b-tot)/weeks):null}}
+function budgetHTML(y,tot){
+  const r=budgetFor(y,tot);if(!r)return'';const{b}=r;const v=r.prog??tot;
+  const txt=r.done?(tot<=b?`Binnen je budget: ${fmt(b-tot)} km over.`:`${fmt(tot-b)} km boven je budget.`)
+    :r.wait?`Nog ${fmt(Math.max(0,b-tot))} km over. Na twee weken ritten volgt een prognose.`
+    :tot>=b?`Je budget is al op: ${fmt(tot-b)} km erboven.`
+    :r.prog<=b?`Op dit tempo kom je uit op ${fmt(r.prog)} km, ${fmt(b-r.prog)} km onder je budget. Nog ${fmt(b-tot)} km over${r.perWeek!=null?`, ongeveer ${fmt(r.perWeek)} km per week`:''}.`
+    :`Op dit tempo kom je uit op ${fmt(r.prog)} km, ${fmt(r.prog-b)} km boven je budget. Om binnen te blijven: hooguit ${fmt(r.perWeek)} km per week.`;
+  return`<div class="hero" id="budget" style="margin-top:14px"><div class="lbl">Kilometerbudget ${y}</div><div class="odo num">${fmt(tot)}<small>van ${fmt(b)} km</small></div>
+  <div class="track" style="height:10px;border-radius:5px;margin-top:10px"><i class="${lvl(v,b)}" style="width:${pctOf(tot,b)}%"></i></div>
+  <div class="from" style="margin:10px 0 0">${txt}</div></div>`}
 const limitFor=y=>{const r=rato(y);return r?r.km:500};
 const pctOf=(pri,lim)=>lim>0?Math.min(100,pri/lim*100):pri>0?100:0;
 const lvl=(pri,lim)=>pri>lim?'over':pri>=lim*.8?'warn':'';
@@ -189,6 +215,7 @@ function renderOverzicht(){
   <div class="hero" style="margin-top:14px"><div class="lbl">Privékilometers ${year}</div><div class="odo num">${fmt(pri)}<small>van ${fmt(lim)} km</small></div>
   <div class="track" style="height:10px;border-radius:5px;margin-top:10px"><i class="${lvl(pri,lim)}" style="width:${pctOf(pri,lim)}%"></i></div>
   <div class="from" style="margin:10px 0 0">${pri>lim?`De grens van ${fmt(lim)} km is overschreden. Dan is bijtelling van toepassing: overleg met je werkgever.`:`Nog ${fmt(lim-pri)} km over. ${rt?`Naar rato: de auto staat ${mnd(rt.maanden)} van de 12 maanden van ${year} ter beschikking, dus ${mnd(rt.maanden)}/12 × 500 km.`:'Onder de 500 km privé per jaar geldt geen bijtelling.'}`}</div></div>
+  ${budgetHTML(year,s.tot)}
   <div class="big3"><div><b class="num">${fmt(s.zak)}</b><span>km zakelijk</span></div><div><b class="num">${fmt(s.tot)}</b><span>km totaal</span></div><div><b class="num">${fmt(list.length)}</b><span>ritten</span></div></div>
   <div class="hdr">Controle</div><div class="group">
    <div class="cell">${gaps||open?BAD('red'):OK}<span class="grow">${gaps?`${gaps} ${gaps===1?'rit sluit':'ritten sluiten'} niet aan op de vorige kilometerstand`:open?'Er staat nog een rit open':'Kilometerstanden sluiten op elkaar aan'}</span></div>
@@ -233,7 +260,7 @@ function renderInst(){
   renderTips();
   const lu=S.meta.lastUpdateCheck;const uv=$('#updVal');if(uv)uv.textContent=lu?new Date(lu).toLocaleDateString('nl-NL',{day:'numeric',month:'long'}):'Nog niet';
 }
-function fillCar(){for(const el of $('#carForm').querySelectorAll('input')){if(el.type==='checkbox')el.checked=!!S.car[el.name];else el.value=S.car[el.name]||''}}
+function fillCar(){for(const el of document.querySelectorAll('#carForm input,#budgetForm input')){if(el.type==='checkbox')el.checked=!!S.car[el.name];else el.value=el.name==='budget'&&S.car.budget?fmt(+S.car.budget):S.car[el.name]||''}}
 function renderTop(){const t={ritten:'Ritten',overzicht:'Overzicht',inst:'Instellingen'}[tab];$('#tbTitle').textContent=t;
   $('#tbActions').innerHTML=tab==='ritten'&&!openRide()?`<button class="circ glass" type="button" data-act="new" aria-label="Rit achteraf invoeren">${PLUS}</button>`:tab==='overzicht'?`<button class="circ glass" type="button" data-act="export" aria-label="Deel export">${SHARE}</button>`:''}
 function render(){renderDrafts();renderRitten();renderOverzicht();renderInst();renderTop()}
@@ -682,7 +709,7 @@ async function restore(file){
   const ok=await ask('Back-up terugzetten?',`Je ${S.rides.length} huidige ritten worden vervangen door ${d.rides.length} ritten uit de back-up van ${new Date(d.gemaakt).toLocaleDateString('nl-NL')}.`,[['Annuleer',''],['Vervang','d']]);
   if(ok!==1)return;
   const rides=d.rides.map(cleanRide).filter(Boolean);
-  const car={};for(const k of['naam','merk','type','kenteken'])car[k]=txt(d.car&&d.car[k],80);for(const k of['sinds','tot'])car[k]=isDate(d.car&&d.car[k])?d.car[k]:'';car.naarRato=d.car&&d.car.naarRato?'1':'';
+  const car={};for(const k of['naam','merk','type','kenteken'])car[k]=txt(d.car&&d.car[k],80);for(const k of['sinds','tot'])car[k]=isDate(d.car&&d.car[k])?d.car[k]:'';car.naarRato=d.car&&d.car.naarRato?'1':'';car.budget=(n=>n&&n>=1000&&n<=500000?String(n):'')(toInt(d.car&&d.car.budget));
   const favs=(Array.isArray(d.favs)?d.favs:[]).slice(0,100).map(f=>({id:txt(f&&f.id,40)||newId(),label:txt(f&&f.label,60),adres:txt(f&&f.adres,200),karakter:['zakelijk','prive'].includes(f&&f.karakter)?f.karakter:'',straal:straalVan(f),lat:num(f&&f.lat),lon:num(f&&f.lon)})).filter(f=>f.adres);
   const places=(Array.isArray(d.places)?d.places:[]).slice(0,500).map(p=>({adres:txt(p&&p.adres,200),lat:num(p&&p.lat),lon:num(p&&p.lon),n:toInt(p&&p.n)||1})).filter(p=>p.adres&&p.lat!=null&&p.lon!=null);
   const drafts=(Array.isArray(d.drafts)?d.drafts:[]).slice(-300).map(cleanDraft).filter(Boolean);
@@ -773,7 +800,10 @@ $('#sf').addEventListener('submit',e=>{e.preventDefault();submitSheet()});
 $('#sdone').onclick=()=>submitSheet();
 $('#sclose').onclick=closeSheet;$('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#camMenu').hidden)showMenu(false);else if(sheet)closeSheet()}});
-$('#carForm').addEventListener('change',async e=>{const el=e.target;let v=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();if(el.name==='kenteken'){v=v.toUpperCase();el.value=v}await setKV('car',{...S.car,[el.name]:v});renderRitten();renderOverzicht()});
+const carChange=async e=>{const el=e.target;let v=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();if(el.name==='kenteken'){v=v.toUpperCase();el.value=v}
+  if(el.name==='budget'){const n=toInt(v);v=n&&n>=1000&&n<=500000?String(n):'';el.value=v?fmt(+v):'';if(n&&!v)toast('Vul een budget tussen 1.000 en 500.000 km in')}
+  await setKV('car',{...S.car,[el.name]:v});renderRitten();renderOverzicht()};
+$('#carForm').addEventListener('change',carChange);$('#budgetForm').addEventListener('change',carChange);
 $('#onlineSw').addEventListener('change',e=>setOnline(e.target.checked));
 $('#logFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importLog(f)});
 $('#draftIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)draftPhoto(f)});

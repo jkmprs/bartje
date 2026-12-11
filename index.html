@@ -172,7 +172,11 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
     <label class="cell"><span>Ter beschikking tot</span><input name="tot" type="date"></label>
     <label class="cell"><span class="grow">Privégrens naar rato</span><input name="naarRato" type="checkbox" class="switch" role="switch"></label>
   </div>
+  <div class="group" id="budgetForm" style="margin-top:14px">
+    <label class="cell"><span>Kilometerbudget per jaar</span><input name="budget" inputmode="numeric" placeholder="Bijv. 30.000, optioneel"></label>
+  </div>
   <p class="ftr">Heb je deze auto maar een deel van het jaar, zet dan "Privégrens naar rato" aan. Dan rekent de app met maanden/12 × 500 km, op basis van "sinds" en "tot". Vul bij "tot" de dag in waarop je de auto inlevert; die dag telt niet mee. Alleen privékilometers in die periode tellen, dus na een nieuwe werkgever niet die van je oude auto. Ben je alleen van auto gewisseld bij dezelfde werkgever, laat het dan uit: de 500 km geldt dan voor alle auto's samen in dat jaar. Je burgerservicenummer bewaart de app niet. Vul het zelf in op de export.</p>
+  <p class="ftr">Rijd je lease met een maximum aantal kilometers per jaar? Vul het in, dan laat Overzicht zien of je op dit tempo binnen blijft. De app rekent per kalenderjaar.</p>
   <div class="hdr">Vaste adressen</div>
   <div class="group" id="favList"></div>
   <p class="ftr">Tik op een adres als je er bent en kies "Ik ben hier nu". Parkeer je binnen de straal van een vast adres (standaard 200 meter), dan vult de app precies dat adres in. Noem je huisadres "Thuis".</p>
@@ -234,7 +238,7 @@ code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius
   <div class="hdr">Uitleg en tips</div>
   <div class="group" id="tipBox"></div>
   <p class="ftr">Een tip die je hebt verborgen, vind je hier altijd terug.</p>
-  <p class="ftr" id="ver">Bartje 2.10.0</p>
+  <p class="ftr" id="ver">Bartje 2.11.0</p>
 </main>
 
 <style>

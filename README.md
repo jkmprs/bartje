@@ -22,6 +22,7 @@
 - **Vaste routes met één tik.** Routes die je vaker reed, staan als knop klaar, met een voorstel voor de eindstand.
 - **Een hele dag in één keer.** Kies de dashboardfoto's van een dag uit je fotobibliotheek; de app zet ze op volgorde en maakt er de ritten van.
 - **Volgens het model van de Belastingdienst.** Per rit: datum, ritnummer, begin- en eindstand, begin- en eindadres, afwijkende route, zakelijk of privé, en bijzonderheden zoals privé-omrijkilometers.
+- **Kilometerbudget voor je lease.** Vul optioneel je maximum aantal kilometers per jaar in. Overzicht laat zien of je op dit tempo binnen blijft en hoeveel kilometer per week je nog kunt rijden.
 - **Controle terwijl je invult.** De app waarschuwt als kilometerstanden niet op elkaar aansluiten, en houdt bij hoeveel privékilometers je dit jaar hebt gereden ten opzichte van de grens van 500 km.
 - **Export naar Excel of PDF** in de opbouw van het model van de Belastingdienst, om te delen met je werkgever of bewaren voor je administratie.
 - **Werkt offline**, ook de fotoherkenning. Handig in een parkeergarage zonder bereik.
