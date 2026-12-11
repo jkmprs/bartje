@@ -39,6 +39,9 @@ async def main():
         await pg.clock.set_fixed_time('2027-01-05T10:00:00'); await pg.reload(); await pg.wait_for_timeout(600)
         await pg.click('.tabbar [data-tab=overzicht]'); await pg.click('#years [data-year="2026"]'); await pg.wait_for_timeout(250)
         t=await pg.inner_text('#budget'); print('7. jaar 2026 voorbij:',t); check('Binnen je budget: 15.000 km over' in t,'afgelopen jaar: eindstand tegen budget')
+        await pg.click('.tabbar [data-tab=inst]'); await pg.fill('#carForm input[name=sinds]','2027-01-01'); await pg.dispatch_event('#carForm input[name=sinds]','change'); await pg.wait_for_timeout(200)
+        await pg.click('.tabbar [data-tab=overzicht]'); await pg.click('#years [data-year="2026"]'); await pg.wait_for_timeout(250)
+        check(await pg.query_selector('#budget') is None,'jaar voor de start van de auto: geen budgetkaart')
         # back-up: budget gaat mee, onzin niet
         for v,exp in [('25000','25000'),('abc',''),('9999999','')]:
             open(str(OUT/'bud.json'),'w').write(json.dumps({'app':'bartje','gemaakt':'2026-12-10T10:00:00Z','car':{'naam':'Test','budget':v},'rides':[]}))

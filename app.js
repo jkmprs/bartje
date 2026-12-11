@@ -165,7 +165,8 @@ const budgetKm=()=>budgetOf(S.car.budget);
 function budgetFor(y,tot,now=new Date()){
   const b=budgetKm();if(!b)return null;const{a,b:e}=carSpan(y,S.car.sinds,S.car.tot);
   const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  if(e<a||t<a)return{b,tot,wait:true};
+  if(e<a)return null;                      // de auto stond dit jaar niet ter beschikking: geen budget tonen
+  if(t<a)return{b,tot,wait:true};
   if(t>e)return{b,tot,done:true};
   const gone=Math.round((t-a)/864e5)+1,all=Math.round((e-a)/864e5)+1;
   if(gone<14||!tot)return{b,tot,wait:true};
